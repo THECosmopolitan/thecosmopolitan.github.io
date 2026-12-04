@@ -47,7 +47,7 @@ assert.equal(
   indexHtml.includes('id="obys-bg"') &&
   indexHtml.includes('id="obys-logo"') &&
   indexHtml.includes('id="obys-axes"') &&
-  indexHtml.includes('id="obys-scanline"') &&
+  !indexHtml.includes('id="obys-scanline"') &&
   indexHtml.includes('class="hero-line"') &&
   indexHtml.includes('id="obys-prg"') &&
   !indexHtml.includes('obys-reel') &&

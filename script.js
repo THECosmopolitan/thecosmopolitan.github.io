@@ -122,7 +122,6 @@ function getDeepHashTarget() {
 function runObysOpening(cubeCtrl, { deepTarget = null, onRevealComplete = null } = {}) {
   const loader = document.getElementById('obys-loader');
   const bg = document.getElementById('obys-bg');
-  const scanline = document.getElementById('obys-scanline');
   const logo = document.getElementById('obys-logo');
   const axesG = document.getElementById('obys-axes');
   const strokesG = document.getElementById('obys-strokes');
@@ -132,7 +131,7 @@ function runObysOpening(cubeCtrl, { deepTarget = null, onRevealComplete = null }
   const phaseEl = document.getElementById('obys-phase');
   const numEl = document.getElementById('obys-num');
   if (
-    !loader || !bg || !logo || !axesG || !pathL || !pathR || !strokesG || !scanline || !prg ||
+    !loader || !bg || !logo || !axesG || !pathL || !pathR || !strokesG || !prg ||
     deepTarget ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
@@ -237,7 +236,6 @@ function runObysOpening(cubeCtrl, { deepTarget = null, onRevealComplete = null }
     snapScrollTop();
     setCounter(100, 'SCENE');
     prg.classList.add('is-exit');
-    scanline.classList.remove('is-pulsing');
     cubeCtrl?.setIntroState?.(null);
     document.body.classList.add('is-hero-revealed');
     later(() => {
@@ -349,7 +347,6 @@ function runObysOpening(cubeCtrl, { deepTarget = null, onRevealComplete = null }
         pathL.setAttribute('stroke-opacity', '0');
         pathR.setAttribute('stroke-opacity', '0');
         bg.classList.add('is-parted');
-        scanline.classList.add('is-pulsing');
         logo.classList.remove('is-framing');
         logo.classList.add('is-crimson-lit', 'is-spread');
         later(() => document.body.classList.add('is-hero-revealed'), 240);
