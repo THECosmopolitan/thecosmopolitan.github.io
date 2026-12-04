@@ -12,8 +12,14 @@
   <link rel="alternate icon" href="./favicon.ico?v=5">
   <link rel="apple-touch-icon" sizes="256x256" href="./favicon-256.png?v=5">
   <link rel="preload" href="./bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./script.js"></script>
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!location.hash || location.hash === '#top') {
+      window.scrollTo(0, 0);
+    }
+  </script>
+  <link rel="stylesheet" href="./style.css?v=7">
+  <script type="module" src="./script.js?v=7"></script>
 </head>
 <body class="is-obys-loading">
   <!-- COSMOPOLITAN 3.0 CUBE-AS-BRIDGE OPENING SEQUENCE -->
@@ -49,7 +55,6 @@
   <header class="topbar">
     <a class="brand-wordmark" href="#top">Cosmopolitan</a>
     <div class="top-right">
-      <button class="pill-btn-crimson" id="audio-btn" type="button" aria-pressed="false">Sound · Off</button>
       <a class="mag-ice" href="./dashboard/" data-magnetic>
         <span class="dot" aria-hidden="true"></span>
         <span>Dashboard ↗</span>

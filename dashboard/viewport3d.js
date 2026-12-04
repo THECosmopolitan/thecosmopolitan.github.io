@@ -6,14 +6,14 @@
 const MAGIC = 0x4d534f43; // 'COSM' little-endian
 
 const CATEGORY_PALETTE = [
-  '#8ceef3', '#34d399', '#fbbf24', '#c084fc', '#fb7185',
-  '#38bdf8', '#a3e635', '#f97316', '#2dd4bf', '#e879f9',
-  '#60a5fa', '#facc15', '#4ade80', '#f472b6', '#22d3ee',
+  '#8ceef3', '#34d399', '#d8b4fe', '#c084fc', '#fb7185',
+  '#38bdf8', '#a3e635', '#a78bfa', '#2dd4bf', '#e879f9',
+  '#60a5fa', '#f1f5f9', '#4ade80', '#f472b6', '#22d3ee',
 ];
 
 export const STATE_COLORS = {
   P: '#34d399',
-  O: '#fbbf24',
+  O: '#c084fc',
   A: '#ff3b54',
   unknown: '#8ceef3',
 };
@@ -877,7 +877,7 @@ export class CosmopolitanViewport3D {
 
       if (has2Hop) {
         if (hop === 0) { color = '#c9fafa'; alpha = 1.0; lineWidth = 2.4; }
-        else if (hop === 1) { color = '#fbbf24'; alpha = 0.95; lineWidth = 2.0; }
+        else if (hop === 1) { color = '#ffffff'; alpha = 0.96; lineWidth = 2.0; }
         else if (hop === 2) { color = '#c084fc'; alpha = 0.88; lineWidth = 1.6; }
         else { alpha = 0.14; lineWidth = 0.8; }
       }
@@ -962,7 +962,7 @@ export class CosmopolitanViewport3D {
       if (!pA || !pB) continue;
 
       const isFocus = rel.source === this.selectedObjectId || rel.target === this.selectedObjectId;
-      ctx.strokeStyle = rel.status === 'supported' ? '#8ceef3' : '#fbbf24';
+      ctx.strokeStyle = rel.status === 'supported' ? '#8ceef3' : '#c084fc';
       ctx.globalAlpha = isFocus ? 0.95 : active ? 0.42 : 0.14;
       ctx.lineWidth = isFocus ? 2 : 1.1;
       ctx.setLineDash(rel.status === 'tentative' ? [4, 4] : []);

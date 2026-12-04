@@ -120,6 +120,74 @@ export function initMagneticButtons(selector = '[data-magnetic]') {
 }
 
 /**
+ * Delegated pointer-reactive surface lighting (--mx/--my) across cards and modules.
+ */
+export function initReactiveModules({
+  sheenSelector = '.fx-sheen, .ledger-panel, .dir-tree-panel, .memory-bars, .bench-wrap, .crimson-finale, .sub-card, .selected-obj-strip, .strip-card, .kpi-mini',
+} = {}) {
+  if (REDUCED_MOTION.matches || window.matchMedia('(pointer: coarse)').matches) {
+    return { destroy() {} };
+  }
+
+  let activeSheen = null;
+  let lastX = 0;
+  let lastY = 0;
+  let rafId = 0;
+
+  const clearSheen = () => {
+    if (!activeSheen) return;
+    activeSheen.classList.remove('is-pointer-active');
+    activeSheen = null;
+  };
+
+  const flush = () => {
+    rafId = 0;
+    if (activeSheen) {
+      const r = activeSheen.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        activeSheen.style.setProperty('--mx', `${(lastX - r.left).toFixed(1)}px`);
+        activeSheen.style.setProperty('--my', `${(lastY - r.top).toFixed(1)}px`);
+      }
+    }
+  };
+
+  const onMove = (e) => {
+    lastX = e.clientX;
+    lastY = e.clientY;
+    const tgt = e.target && typeof e.target.closest === 'function' ? e.target : null;
+    const nextSheen = tgt ? tgt.closest(sheenSelector) : null;
+
+    if (nextSheen !== activeSheen) {
+      clearSheen();
+      if (nextSheen) {
+        activeSheen = nextSheen;
+        activeSheen.classList.add('is-pointer-active');
+      }
+    }
+
+    if (activeSheen && !rafId) {
+      rafId = requestAnimationFrame(flush);
+    }
+  };
+
+  const onLeaveWindow = () => {
+    clearSheen();
+  };
+
+  window.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerleave', onLeaveWindow, { passive: true });
+
+  return {
+    destroy() {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeaveWindow);
+      clearSheen();
+    },
+  };
+}
+
+/**
  * Lightweight 2D spatial canvas fallback if WebGL is unavailable.
  */
 function initSpatialFallbackCanvas(canvas) {
@@ -713,12 +781,12 @@ export function initObsidianCubeCanvas(canvas, yoloCanvas = null) {
   const tick = (now) => {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTickTime) * 0.001));
     lastTickTime = now;
-    if (state.visible) {
+    if (state.visible || introState?.active) {
       if (!REDUCED_MOTION.matches) {
         const damp = 1 - Math.exp(-10 * dt);
         state.time += dt;
-        const targetScrollRot = (window.scrollY || 0) * 0.0011;
-        state.scrollRot += (targetScrollRot - state.scrollRot) * damp;
+        const targetScrollRot = introState?.active ? 0 : (window.scrollY || 0) * 0.0011;
+        state.scrollRot += introState?.active ? -state.scrollRot : (targetScrollRot - state.scrollRot) * damp;
         if (!state.dragging) {
           state.rotY += 0.23 * dt + state.velY;
           state.rotX = Math.max(-1.35, Math.min(1.35, state.rotX + state.velX));
@@ -743,6 +811,10 @@ export function initObsidianCubeCanvas(canvas, yoloCanvas = null) {
   return {
     setIntroState(next) {
       introState = next;
+      if (next?.active) {
+        state.scrollRot = 0;
+        if (w === 0 || h === 0) resize();
+      }
       state.dirty = true;
       drawFrame();
     },
@@ -868,41 +940,6 @@ export async function mountOnDemandCloud(container, seq, statusEl, { autoOrbit =
       container.removeEventListener('pointerdown', onUserDown);
     },
   };
-}
-
-/**
- * Opt-in muted-by-default ambient audio controller.
- */
-export function initOptionalAudio(buttonEl, src = './burying.mp3') {
-  if (!buttonEl) return;
-  let audio = null;
-  let playing = false;
-
-  const updateUI = () => {
-    buttonEl.setAttribute('aria-pressed', String(playing));
-    buttonEl.textContent = playing ? 'Sound · On' : 'Sound · Off';
-  };
-  updateUI();
-
-  buttonEl.addEventListener('click', async () => {
-    if (!playing) {
-      if (!audio) {
-        audio = new Audio(src);
-        audio.loop = true;
-        audio.volume = 0.25;
-      }
-      try {
-        await audio.play();
-        playing = true;
-      } catch {
-        playing = false;
-      }
-    } else {
-      audio?.pause();
-      playing = false;
-    }
-    updateUI();
-  });
 }
 
 /**

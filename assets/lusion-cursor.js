@@ -588,8 +588,8 @@ export function initLusionMouseExperience() {
       lastPtrY = ptrY;
       curX = ptrX;
       curY = ptrY;
-      cursorEl.classList.add('is-visible');
     }
+    cursorEl.classList.add('is-visible');
 
     const dx = ptrX - lastPtrX;
     const dy = ptrY - lastPtrY;
@@ -631,13 +631,17 @@ export function initLusionMouseExperience() {
   };
 
   const onUp = () => cursorEl.classList.remove('is-down');
-  const onLeave = () => cursorEl.classList.remove('is-visible');
+  const onLeave = () => {
+    seenPointer = false;
+    cursorEl.classList.remove('is-visible', 'is-down');
+  };
   const onResize = () => fluid?.resize();
 
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerdown', onDown, { passive: true });
   window.addEventListener('pointerup', onUp, { passive: true });
   document.addEventListener('mouseleave', onLeave, { passive: true });
+  window.addEventListener('blur', onLeave, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
 
   let rafId = 0;
@@ -684,6 +688,7 @@ export function initLusionMouseExperience() {
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       document.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('blur', onLeave);
       window.removeEventListener('resize', onResize);
       fluidCanvas.remove();
       cursorEl.remove();

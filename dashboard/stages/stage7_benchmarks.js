@@ -98,7 +98,7 @@ export function renderStage7(container, { benchmarks, controlledAblation }) {
           <div style="font-family:var(--mono);font-size:10px;color:var(--ice-muted);margin-bottom:6px;letter-spacing:.12em">LOG-SCALE 8-SCENE HM3DSEM STORAGE FOOTPRINT COMPARISON</div>
           ${[
             ['ConceptGraphs (CLIP bank)', 1638, '#ff3b54'],
-            ['HOV-SG (CLIP bank)', 1493, '#fbbf24'],
+            ['HOV-SG (CLIP bank)', 1493, '#e2e8f0'],
             ['Cosmopolitan SQLite history', 216.8, '#c084fc'],
             ['Cosmopolitan + 3D samples', 27.3, '#54bedf'],
             ['Cosmopolitan text-native memory', 3.0, '#34d399'],

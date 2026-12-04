@@ -273,14 +273,14 @@ export function renderStage4(container, { seqMeta, scene, tesse, controlledAblat
       if (!a || !b) continue;
       svgHtml += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#8ceef3" stroke-opacity="0.65" stroke-width="1.4"/>`;
       const lbl = r.predicate === 'supported_by' ? 'sup' : r.predicate === 'inside' ? 'in' : 'cnt';
-      svgHtml += `<text x="${(a[0] + b[0]) * 0.5}" y="${(a[1] + b[1]) * 0.5 - 4}" text-anchor="middle" fill="#fbbf24" font-family="Optima, 'Avenir Next', sans-serif" font-size="9">${lbl}</text>`;
+      svgHtml += `<text x="${(a[0] + b[0]) * 0.5}" y="${(a[1] + b[1]) * 0.5 - 4}" text-anchor="middle" fill="#c084fc" font-family="Optima, 'Avenir Next', sans-serif" font-size="9">${lbl}</text>`;
     }
 
     const drawNode = (id, hop) => {
       const p = pos.get(id);
       if (!p) return;
       const o = objMap.get(id);
-      const col = hop === 0 ? '#c9fafa' : hop === 1 ? '#fbbf24' : '#c084fc';
+      const col = hop === 0 ? '#c9fafa' : hop === 1 ? '#ffffff' : '#c084fc';
       const label = (o?.name || id).slice(0, 14);
       svgHtml += `
         <g data-b2="${esc(id)}" style="cursor:pointer">
@@ -402,7 +402,7 @@ export function renderStage4(container, { seqMeta, scene, tesse, controlledAblat
         ${isErr ? `<path d="M240 57 L250 67 M250 57 L240 67" stroke="#ff3b54" stroke-width="1.8"/>` : ''}
         <text x="245" y="85" text-anchor="middle" fill="${isErr ? '#ff3b54' : '#c9fafaa8'}" font-family="Optima, 'Avenir Next', sans-serif" font-size="8.5">${isErr ? 'retracted' : 'obs_k+1'}</text>
         <!-- Latest obs -->
-        <circle cx="348" cy="62" r="7" fill="${isDone ? '#34d399' : '#fbbf24'}"/>
+        <circle cx="348" cy="62" r="7" fill="${isDone ? '#34d399' : '#c084fc'}"/>
         <text x="348" y="85" text-anchor="middle" fill="#e6fefe" font-family="Optima, 'Avenir Next', sans-serif" font-size="8.5">${isDone ? 'clean t ✓' : 'obs_t'}</text>
         ${isRoll ? `<path d="M240 50 Q196 20 156 52" fill="none" stroke="#ff3b54" stroke-width="1.6" stroke-dasharray="4 2"/>
           <text x="198" y="31" text-anchor="middle" fill="#ff3b54" font-family="Optima, 'Avenir Next', sans-serif" font-size="8.5">rollback</text>` : ''}

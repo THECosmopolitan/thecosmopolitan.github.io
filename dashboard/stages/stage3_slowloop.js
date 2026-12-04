@@ -111,7 +111,7 @@ export function renderStage3(container, { seqMeta, scene, timeline, benchmarks, 
     const fastScale = 0.055; // px per ms in async mode, rescaled in sync mode
     let markup = `<svg viewBox="0 0 ${W} ${H}">`;
     markup += `<text x="8" y="22" fill="#8ceef3" font-family="Optima, 'Avenir Next', sans-serif" font-size="10" font-weight="700">Fast Loop (3D Geom)</text>`;
-    markup += `<text x="8" y="64" fill="#fbbf24" font-family="Optima, 'Avenir Next', sans-serif" font-size="10" font-weight="700">Slow Loop (Async VLM)</text>`;
+    markup += `<text x="8" y="64" fill="#c084fc" font-family="Optima, 'Avenir Next', sans-serif" font-size="10" font-weight="700">Slow Loop (Async VLM)</text>`;
 
     let tFast = 152;
     for (let i = 0; i < 10; i++) {
@@ -123,9 +123,9 @@ export function renderStage3(container, { seqMeta, scene, timeline, benchmarks, 
       if (i % 2 === 0 && i < 8) {
         const vlmW = 115 + (i % 3) * 28;
         const vy = 48 + (i % 4 === 0 ? 0 : 20);
-        markup += `<line x1="${(tFast + bw * 0.5).toFixed(1)}" y1="27" x2="${(tFast + bw * 0.5).toFixed(1)}" y2="${vy}" stroke="#fbbf24" stroke-dasharray="2 2" stroke-opacity="0.6"/>`;
-        markup += `<rect x="${(tFast + bw * 0.5).toFixed(1)}" y="${vy}" width="${vlmW}" height="15" fill="rgba(251,191,36,0.18)" stroke="#fbbf24" stroke-width="1"/>`;
-        markup += `<text x="${(tFast + bw * 0.5 + 5).toFixed(1)}" y="${vy + 11}" fill="#fbbf24" font-family="Optima, 'Avenir Next', sans-serif" font-size="8.5">async VLM #${i / 2 + 1} → bind by sourceSig</text>`;
+        markup += `<line x1="${(tFast + bw * 0.5).toFixed(1)}" y1="27" x2="${(tFast + bw * 0.5).toFixed(1)}" y2="${vy}" stroke="#c084fc" stroke-dasharray="2 2" stroke-opacity="0.6"/>`;
+        markup += `<rect x="${(tFast + bw * 0.5).toFixed(1)}" y="${vy}" width="${vlmW}" height="15" fill="rgba(192,132,252,0.18)" stroke="#c084fc" stroke-width="1"/>`;
+        markup += `<text x="${(tFast + bw * 0.5 + 5).toFixed(1)}" y="${vy + 11}" fill="#c084fc" font-family="Optima, 'Avenir Next', sans-serif" font-size="8.5">async VLM #${i / 2 + 1} → bind by sourceSig</text>`;
       }
       tFast += bw + 4;
     }

@@ -3,16 +3,16 @@
  * Coordinates lazy dataset loading, metric 3D viewport, sliding stage stepper, Zen 3D focus mode, and Stages 01–07.
  */
 
-import { CosmopolitanViewport3D, decodeCloudBin } from './viewport3d.js';
-import { initLusionMouseExperience } from '../assets/lusion-cursor.js';
-import { initMagneticButtons, initOptionalAudio } from '../assets/motion-engine.js';
-import { renderStage1 } from './stages/stage1_frontier.js';
-import { renderStage2 } from './stages/stage2_frontend.js';
-import { renderStage3 } from './stages/stage3_slowloop.js';
-import { renderStage4, computeTwoHop } from './stages/stage4_backend.js';
-import { renderStage5 } from './stages/stage5_hierarchy.js';
-import { renderStage6 } from './stages/stage6_memory.js';
-import { renderStage7 } from './stages/stage7_benchmarks.js';
+import { CosmopolitanViewport3D, decodeCloudBin } from './viewport3d.js?v=6';
+import { initLusionMouseExperience } from '../assets/lusion-cursor.js?v=6';
+import { initMagneticButtons, initReactiveModules } from '../assets/motion-engine.js?v=6';
+import { renderStage1 } from './stages/stage1_frontier.js?v=6';
+import { renderStage2 } from './stages/stage2_frontend.js?v=6';
+import { renderStage3 } from './stages/stage3_slowloop.js?v=6';
+import { renderStage4, computeTwoHop } from './stages/stage4_backend.js?v=6';
+import { renderStage5 } from './stages/stage5_hierarchy.js?v=6';
+import { renderStage6 } from './stages/stage6_memory.js?v=6';
+import { renderStage7 } from './stages/stage7_benchmarks.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 
@@ -323,7 +323,7 @@ function updateCompareBoxStyles(kf) {
     const isSel = Boolean(state.selectedObjectId && reg.object_id === state.selectedObjectId);
     const isHov = state.hoveredRegionId === rid;
     const active = isSel || isHov;
-    const col = active ? '#c9fafa' : reg.reused ? '#34d399' : '#fbbf24';
+    const col = active ? '#c9fafa' : reg.reused ? '#34d399' : '#c084fc';
     rect.setAttribute('fill', active ? 'rgba(201, 250, 250, 0.14)' : 'rgba(7, 4, 6, 0.01)');
     rect.setAttribute('stroke', col);
     rect.setAttribute('stroke-width', active ? '2.6' : '1.3');
@@ -372,7 +372,7 @@ function renderCompareBoxes(kf) {
     const [x, y, bw, bh] = r.bbox;
     return `
       <g class="rgb-box-hit" data-rid="${escAttr(r.region_id)}" data-oid="${escAttr(r.object_id || '')}">
-        <rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="rgba(7, 4, 6, 0.01)" stroke="#fbbf24" stroke-width="1.3" stroke-opacity="0.72"/>
+        <rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="rgba(7, 4, 6, 0.01)" stroke="#c084fc" stroke-width="1.3" stroke-opacity="0.72"/>
       </g>
     `;
   }).join('') + '<g id="cmp-hover-pill" style="pointer-events:none"></g>';
@@ -1019,7 +1019,7 @@ async function boot() {
   const wbLoader = createWorkbenchLoaderController();
   initLusionMouseExperience();
   initMagneticButtons('[data-magnetic]');
-  initOptionalAudio($('audio-btn'), '../burying.mp3');
+  initReactiveModules();
 
   viewport = new CosmopolitanViewport3D($('vp-frame'), {
     onSelectObject(id) {

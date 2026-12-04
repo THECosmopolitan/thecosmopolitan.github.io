@@ -143,7 +143,7 @@ export function renderStage5(container, { seqMeta, hierarchy, scene, state, acti
       for (const d of fl.doorways) {
         if (!d.segment || d.segment.length < 2 || d.status === 'rejected') continue;
         const [a, b] = d.segment;
-        const col = d.status === 'confirmed' ? '#fbbf24' : '#ff3b54';
+        const col = d.status === 'confirmed' ? '#c084fc' : '#ff3b54';
         markup += `<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke="${col}" stroke-width="${seedR * 0.9}" ${d.status === 'confirmed' ? '' : `stroke-dasharray="${seedR} ${seedR * 0.6}"`}/>`;
       }
     }

@@ -98,7 +98,7 @@ export function renderStage2(container, { seqMeta, timeline, scene, state, actio
     <div class="sub-card">
       <div class="sub-card-head">
         <h4>Detected Mask Regions (Click to Highlight 3D Surface P_{t,k})</h4>
-        <span class="badge">Green = Reused · Amber = Novel</span>
+        <span class="badge">Green = Reused · Violet = Novel</span>
       </div>
       <div class="region-chips" id="s2-regions"></div>
       <div id="s2-reg-detail" style="margin-top:10px"></div>
@@ -138,7 +138,7 @@ export function renderStage2(container, { seqMeta, timeline, scene, state, actio
         if (!r.bbox || r.bbox.length < 4) return '';
         const [x, y, w, h] = r.bbox;
         const isSel = r.region_id === selectedRegId;
-        const col = isSel ? '#c9fafa' : r.reused ? '#34d399' : '#fbbf24';
+        const col = isSel ? '#c9fafa' : r.reused ? '#34d399' : '#c084fc';
         return `
           <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${isSel ? 'rgba(201,250,250,0.14)' : 'none'}"
             stroke="${col}" stroke-width="${isSel ? 3 : 1.2}" stroke-opacity="${isSel ? 1 : 0.45}"/>

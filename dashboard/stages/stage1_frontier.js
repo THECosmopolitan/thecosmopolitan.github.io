@@ -44,7 +44,7 @@ export function renderStage1(container, { seqMeta, timeline, exploration, state,
       <div class="chart-box" id="s1-curve-wrap" data-no-stardust="true"></div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--ice-muted)">
         <span><i style="display:inline-block;width:10px;height:2px;background:#8ceef3;vertical-align:middle;margin-right:4px"></i>I_geo frontier gain</span>
-        <span><i style="display:inline-block;width:10px;height:2px;background:#fbbf24;vertical-align:middle;margin-right:4px"></i>Normalized sharpness</span>
+        <span><i style="display:inline-block;width:10px;height:2px;background:#c084fc;vertical-align:middle;margin-right:4px"></i>Normalized sharpness</span>
         <span><i style="display:inline-block;width:7px;height:7px;background:#ff3b54;transform:rotate(45deg);vertical-align:middle;margin-right:4px"></i>Selected Keyframe</span>
       </div>
     </div>
@@ -123,7 +123,7 @@ export function renderStage1(container, { seqMeta, timeline, exploration, state,
       }).join('')}
       <line x1="${padL}" y1="${threshY}" x2="${W - padR}" y2="${threshY}" stroke="#8ceef3" stroke-opacity="0.45" stroke-dasharray="4 3"/>
       <text x="${W - padR - 80}" y="${threshY - 4}" fill="#8ceef3" font-family="Optima, 'Avenir Next', sans-serif" font-size="9">min_geo ${threshGeo}</text>
-      ${sharpPts.length > 1 ? `<polyline points="${sharpPts.join(' ')}" fill="none" stroke="#fbbf24" stroke-opacity="0.65" stroke-width="1.3"/>` : ''}
+      ${sharpPts.length > 1 ? `<polyline points="${sharpPts.join(' ')}" fill="none" stroke="#c084fc" stroke-opacity="0.65" stroke-width="1.3"/>` : ''}
       ${geoPts.length > 1 ? `<polyline points="${geoPts.join(' ')}" fill="none" stroke="#8ceef3" stroke-width="1.8"/>` : ''}
       ${kfDots.join('')}
       <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${H - padB}" stroke="#ff243d" stroke-width="1.8"/>

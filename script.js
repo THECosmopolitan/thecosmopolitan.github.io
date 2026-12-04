@@ -12,11 +12,11 @@ import {
   initKineticScroll,
   initMagneticButtons,
   initObsidianCubeCanvas,
-  initOptionalAudio,
+  initReactiveModules,
   mountOnDemandCloud,
   renderBenchmarkTable,
-} from './assets/motion-engine.js';
-import { initLusionMouseExperience } from './assets/lusion-cursor.js';
+} from './assets/motion-engine.js?v=7';
+import { initLusionMouseExperience } from './assets/lusion-cursor.js?v=7';
 
 function samplePolylineUniform(anchors, count) {
   const segLens = [];
@@ -102,8 +102,24 @@ function lerpPoints(a, b, t) {
   return out;
 }
 
+function snapScrollTop() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+function getDeepHashTarget() {
+  const hash = window.location.hash;
+  if (!hash || hash === '#top') return null;
+  try {
+    return document.querySelector(hash);
+  } catch {
+    return null;
+  }
+}
+
 // Cosmopolitan 3.0 Cube-as-Bridge Opening Sequence (Isometric Wireframe -> [ Live 3D Cross-Cube ] -> Continuous Glide to Hero)
-function runObysOpening(cubeCtrl) {
+function runObysOpening(cubeCtrl, { deepTarget = null, onRevealComplete = null } = {}) {
   const loader = document.getElementById('obys-loader');
   const bg = document.getElementById('obys-bg');
   const scanline = document.getElementById('obys-scanline');
@@ -115,23 +131,24 @@ function runObysOpening(cubeCtrl) {
   const prg = document.getElementById('obys-prg');
   const phaseEl = document.getElementById('obys-phase');
   const numEl = document.getElementById('obys-num');
-  if (!loader || !bg || !logo || !axesG || !pathL || !pathR || !strokesG || !scanline || !prg) {
+  if (
+    !loader || !bg || !logo || !axesG || !pathL || !pathR || !strokesG || !scanline || !prg ||
+    deepTarget ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     cubeCtrl?.setIntroState?.(null);
     document.body.classList.add('is-hero-revealed');
     document.body.classList.remove('is-obys-loading');
     loader?.remove();
     bg?.remove();
-    return;
-  }
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    cubeCtrl?.setIntroState?.(null);
-    document.body.classList.add('is-hero-revealed');
-    document.body.classList.remove('is-obys-loading');
-    loader.remove();
-    bg.remove();
+    if (deepTarget) {
+      deepTarget.scrollIntoView({ behavior: 'auto' });
+    }
+    onRevealComplete?.();
     return;
   }
 
+  snapScrollTop();
   cubeCtrl?.setIntroState?.({ active: true, centerT: 0, scale: 0, rotYOffset: -0.85 });
 
   const shapes = buildCosmopolitanMorphShapes();
@@ -204,11 +221,20 @@ function runObysOpening(cubeCtrl) {
   const easeInOutExpo = (t) => (t === 0 ? 0 : t === 1 ? 1 : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
   const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
+  const keepTop = () => {
+    if (!settling && !finished) snapScrollTop();
+  };
+  window.addEventListener('load', keepTop, { passive: true });
+  window.addEventListener('pageshow', keepTop, { passive: true });
+
   const finishOpening = () => {
     if (settling || finished) return;
     settling = true;
     window.removeEventListener('pointerdown', onSkipClick);
     window.removeEventListener('keydown', onSkipKey);
+    window.removeEventListener('load', keepTop);
+    window.removeEventListener('pageshow', keepTop);
+    snapScrollTop();
     setCounter(100, 'SCENE');
     prg.classList.add('is-exit');
     scanline.classList.remove('is-pulsing');
@@ -218,6 +244,7 @@ function runObysOpening(cubeCtrl) {
       logo.classList.add('is-cleared');
       loader.classList.add('is-done');
       document.body.classList.remove('is-obys-loading');
+      onRevealComplete?.();
       later(() => {
         finished = true;
         loader.remove();
@@ -263,6 +290,7 @@ function runObysOpening(cubeCtrl) {
 
   const frame = (now) => {
     if (skipping || settling || finished) return;
+    if ((window.scrollY || 0) !== 0) snapScrollTop();
     const t = now - startMs;
 
     if (t <= T1_END) {
@@ -349,15 +377,24 @@ function runObysOpening(cubeCtrl) {
   rafId = requestAnimationFrame(frame);
 }
 
+const deepTarget = getDeepHashTarget();
+if (!deepTarget) {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  snapScrollTop();
+}
+
 const kinetic = initKineticScroll();
 initMagneticButtons();
+initReactiveModules();
 initLusionMouseExperience();
 const heroCube = initObsidianCubeCanvas(
   document.getElementById('hero-canvas'),
   document.getElementById('hero-yolo-canvas')
 );
-runObysOpening(heroCube);
-initOptionalAudio(document.getElementById('audio-btn'), './burying.mp3');
+runObysOpening(heroCube, {
+  deepTarget,
+  onRevealComplete: () => kinetic?.remeasure?.(),
+});
 
 // Topbar drawer menu
 const menuBtn = document.getElementById('menu-btn');
