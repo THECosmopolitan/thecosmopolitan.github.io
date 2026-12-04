@@ -1,42 +1,249 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#79060D">
-  <meta name="description" content="THE COSMOPOLITAN — a crimson audiovisual experience.">
-  <title>THE COSMOPOLITAN</title>
-  <link rel="preload" href="bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <meta name="theme-color" content="#79060d">
+  <meta name="description" content="Cosmopolitan: Online Text-Native, Revisable 3D Scene Graphs for Lifelong Mapping.">
+  <title>COSMOPOLITAN | Online Text-Native, Revisable 3D Scene Graphs</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="256x256" href="./favicon-256.png?v=5">
+  <link rel="shortcut icon" type="image/png" href="./favicon-32.png?v=5">
+  <link rel="alternate icon" href="./favicon.ico?v=5">
+  <link rel="apple-touch-icon" sizes="256x256" href="./favicon-256.png?v=5">
+  <link rel="preload" href="./bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./script.js"></script>
 </head>
-<body>
-  <!-- HERO: razor-thin ice light around a black film, suspended in scarlet haze. -->
-  <div class="atmosphere" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-  <button class="sound-button" id="sound" type="button" aria-label="静音" aria-pressed="false" title="静音">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><g class="sound-waves"><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></g><path class="sound-slash" d="m4 3 17 18"/></svg>
-  </button>
-  <main>
-    <header><h1>THE <span>COSMOPOLITAN</span></h1></header>
-    <section class="film-section" aria-label="视频">
-      <button class="film-trigger" id="open-film" type="button" aria-label="播放测试视频">
-        <span class="film-shade" aria-hidden="true"></span>
-        <svg class="play-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m18 12 19 12-19 12z"/></svg>
-        <span class="film-caption"><span>PLAY FILM</span><span>00:08</span></span>
-      </button>
-    </section>
-  </main>
-  <dialog id="film-dialog" aria-label="测试视频播放器">
-    <div class="cinema">
-      <button class="close-button" id="close-film" type="button" aria-label="关闭视频">关闭 <span aria-hidden="true">×</span></button>
-      <video id="film" src="blank-film.mp4" controls playsinline preload="metadata" aria-label="8 秒空白测试视频"></video>
-      <p class="cinema-note">视频结束后，音乐渐入。</p>
-      <p class="media-error" id="video-error" role="status" hidden></p>
+<body class="is-obys-loading">
+  <!-- COSMOPOLITAN 3.0 CUBE-AS-BRIDGE OPENING SEQUENCE -->
+  <div class="obys-bg" id="obys-bg" aria-hidden="true"></div>
+  <div class="obys-loader" id="obys-loader" role="status" aria-label="Loading Cosmopolitan 3.0">
+    <div class="obys-scanline" id="obys-scanline" aria-hidden="true"></div>
+    <div class="obys-logo" id="obys-logo" aria-hidden="true">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <g id="obys-axes"></g>
+        <g id="obys-strokes"></g>
+        <g id="obys-logo-l"><path id="obys-path-l" d=""/></g>
+        <g id="obys-logo-r"><path id="obys-path-r" d=""/></g>
+      </svg>
     </div>
-  </dialog>
-  <audio id="music" src="burying.mp3" loop preload="none"></audio>
-  <p class="audio-notice" id="audio-notice" role="status" hidden></p>
-  <canvas id="stardust" aria-hidden="true"></canvas>
+    <div class="obys-prg" id="obys-prg">
+      <div class="obys-prg-inner">
+        <span class="obys-phase" id="obys-phase">RAY</span>
+        <span id="obys-num">00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 35mm Analog Crimson Spotlight -> Matte Obsidian Annealing Atmosphere -->
+  <div class="crimson-stage" aria-hidden="true">
+    <div class="crimson-beam"></div>
+    <div class="crimson-smoke"></div>
+    <div class="film-grain"></div>
+    <div class="film-vignette"></div>
+    <div class="obsidian-veil"></div>
+  </div>
+
+  <!-- Single-Line Borderless Navigation (Text-Only Wordmark) -->
+  <header class="topbar">
+    <a class="brand-wordmark" href="#top">Cosmopolitan</a>
+    <div class="top-right">
+      <button class="pill-btn-crimson" id="audio-btn" type="button" aria-pressed="false">Sound · Off</button>
+      <a class="mag-ice" href="./dashboard/" data-magnetic>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Dashboard ↗</span>
+      </a>
+      <button class="pill-btn-crimson" id="menu-btn" type="button" aria-expanded="false" aria-controls="section-drawer">Sections</button>
+    </div>
+  </header>
+
+  <nav class="section-drawer" id="section-drawer" hidden aria-label="Page sections">
+    <a href="#vision">Vision &amp; Architecture</a>
+    <a href="#revision-lab">TESSE Revision Ledger</a>
+    <a href="#lookup-lab">Text Directory &amp; 2×3 SoM</a>
+    <a href="#sequences">Sequences &amp; Live 3D</a>
+    <a href="#benchmarks">Stage-1 Benchmarks</a>
+    <a href="#footer-cta">Citation &amp; Dashboard</a>
+  </nav>
+
+  <main id="top">
+    <!-- LUSION HERO IN 35mm CRIMSON HAZE + BLENDER OBSIDIAN CROSS-CUBE -->
+    <section class="lusion-hero">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <canvas class="hero-yolo-canvas" id="hero-yolo-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <div class="mask-line">
+          <h1 class="hero-statement">
+            <span class="hero-line"><span>We build 3D scene</span></span>
+            <span class="hero-line"><span>graphs that</span></span>
+            <span class="hero-line"><span>remember, revise,</span></span>
+            <span class="hero-line"><span>and stay text-native.</span></span>
+          </h1>
+        </div>
+        <div class="hero-foot">
+          <p class="hero-sub">Cosmopolitan: Online Text-Native, Revisable 3D Scene Graphs for Lifelong Mapping</p>
+          <a class="mag-ice mag-ice-lg" href="./dashboard/" data-magnetic>
+            <span class="dot" aria-hidden="true"></span>
+            <span>Launch 3D workbench ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCROLL-EXPANDING DARK CINEMA PORTAL (CRISP RETINA LIVE 3D METRIC CLOUD) -->
+    <section class="portal-section">
+      <div class="portal-curtain" data-curtain>
+        <div class="portal-stage" data-no-fluid="true">
+          <div class="portal-3d-host" id="portal-3d-host" data-no-fluid="true"></div>
+          <div class="portal-loading" id="portal-loading">
+            <span>Streaming live Retina metric 3D point cloud…</span>
+          </div>
+        </div>
+        <div class="portal-bar">
+          <div>
+            <p class="portal-title" id="portal-title">HM3DSem · 00862 — 3 floors · 832 objects · 142 relations</p>
+            <p class="portal-status" id="portal-status">Loading real metric 3D point cloud…</p>
+          </div>
+          <div class="portal-actions">
+            <div class="seg-crimson" id="portal-seq-tabs" role="tablist" aria-label="Portal sequence selector">
+              <button type="button" class="seg-crimson-btn is-active" data-seq="hm3d_00862">HM3DSem 00862</button>
+              <button type="button" class="seg-crimson-btn" data-seq="replica_room0">Replica room0</button>
+              <button type="button" class="seg-crimson-btn" data-seq="scannet_scene0050_00">ScanNet 0050</button>
+              <button type="button" class="seg-crimson-btn" data-seq="tesse_office">TESSE Office</button>
+            </div>
+            <button class="pill-btn-crimson" id="portal-orbit-btn" type="button" aria-pressed="true">Auto-Orbit · On</button>
+            <button class="pill-btn-crimson" id="portal-reset-btn" type="button">Reset View</button>
+            <a class="mag-snow" id="portal-dash-link" href="./dashboard/?dataset=hm3d&scene=hm3d_00862&stage=6" data-magnetic>
+              <span class="dot" aria-hidden="true"></span>
+              <span>Full Workbench ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM B SECTION 1: SWISS 12-COLUMN VISION SPLIT + 2x2 KPI MATRIX + 3-STAGE PIPELINE -->
+    <section class="crimson-section" id="vision" data-reveal>
+      <div class="swiss-12-grid">
+        <div class="col-span-7 swiss-lead-col">
+          <h2>One revisable history across perception, inference, and retrieval.</h2>
+          <p>
+            Maintaining open-vocabulary 3D scene graphs in changing environments stalls when delayed VLMs clash with
+            fresh geometry or when visual feature banks freeze past errors. Cosmopolitan separates 5–7 Hz TensorRT
+            geometry from asynchronous two-image SoM enrichment and resolves dynamic existence inside a bounded 2-hop
+            Markov blanket with zero-VLM selective replay.
+          </p>
+          <a class="mag-ice" href="./dashboard/?stage=1" data-magnetic>
+            <span class="dot" aria-hidden="true"></span>
+            <span>Explore pipeline stages ↗</span>
+          </a>
+        </div>
+        <div class="col-span-5 swiss-kpi-grid" id="swiss-kpis"></div>
+      </div>
+
+      <div class="module-list" id="module-list"></div>
+    </section>
+
+    <!-- FORM B MICRO-LAB 1 (NO CURTAIN WIPE): TESSE SIDE-BY-SIDE SYNCED PAIR + INTERACTIVE BELIEF LEDGER -->
+    <section class="obsidian-dark-band" id="revision-lab" data-reveal>
+      <div class="dark-inner">
+        <div class="section-row">
+          <div>
+            <h2>Lifelong revision · Side-by-side TESSE belief ledger</h2>
+            <p class="section-note">
+              True-color initial visit (t1) and revisit (t2) rendered simultaneously. Switch update rules or inspect object events in the belief ledger to highlight 2-hop Markov blanket revisions.
+            </p>
+          </div>
+          <div class="seg-crimson" id="tesse-variant-tabs" role="tablist" aria-label="TESSE update strategy">
+            <button type="button" class="seg-crimson-btn" data-tv="frozen">Frozen</button>
+            <button type="button" class="seg-crimson-btn" data-tv="append">Append</button>
+            <button type="button" class="seg-crimson-btn is-active" data-tv="ours">Cosmopolitan (Ours)</button>
+          </div>
+        </div>
+
+        <div class="swiss-12-grid tesse-grid" id="tesse-lab-root"></div>
+      </div>
+    </section>
+
+    <!-- FORM B MICRO-LAB 2: COLLAPSIBLE TEXT-NATIVE DIRECTORY + SYNCED 2x3 SOM LOOKUP -->
+    <section class="crimson-section" id="lookup-lab" data-reveal>
+      <div class="section-row">
+        <div>
+          <h2>CLIP-free lookup · Text directory &amp; 2×3 SoM verification</h2>
+          <p class="section-note">
+            Query E1-0008 (“Find a white bathtub made of stone in the floor 2”). Inspect candidates inside the foldable hierarchy or toggle on-demand 2×3 SoM visual verification.
+          </p>
+        </div>
+        <div class="seg-surface" id="sqr-mode-tabs" role="tablist" aria-label="SQR lookup mode">
+          <button type="button" class="seg-surface-btn" data-sm="text">Text only</button>
+          <button type="button" class="seg-surface-btn is-active" data-sm="visual">+ 2×3 SoM Visual Lookup</button>
+        </div>
+      </div>
+
+      <div class="swiss-12-grid dir-som-grid">
+        <div class="col-span-5">
+          <div class="dir-tree-panel" id="dir-tree-panel"></div>
+          <div class="memory-bars" id="memory-bars"></div>
+        </div>
+        <div class="col-span-7" id="dir-som-wrap"></div>
+      </div>
+    </section>
+
+    <!-- FORM B MICRO-LAB 3: HORIZONTAL SEQUENCE FILMSTRIP + EXPANDABLE INLINE 3D DRAWER -->
+    <section class="obsidian-dark-band" id="sequences" data-reveal>
+      <div class="dark-inner">
+        <div class="section-row">
+          <div>
+            <h2>Real simulation filmstrip &amp; on-demand 3D inspection</h2>
+            <p class="section-note">Eight real sequences across HM3DSem, Khronos TESSE, Replica, and ScanNet. Select any card to load its metric point cloud inline or inspect it inside the full workbench.</p>
+          </div>
+          <button type="button" class="pill-btn-crimson" id="inline-3d-toggle" aria-expanded="false">Open inline 3D point cloud (HM3DSem 00862)</button>
+        </div>
+
+        <div class="inline-3d-drawer" id="inline-3d-drawer" hidden>
+          <div class="inline-3d-host" id="inline-3d-host" data-no-fluid="true"></div>
+          <div class="inline-3d-foot">
+            <p class="inline-3d-status" id="inline-3d-status">Click to load real WebGL point cloud</p>
+            <a class="mag-ice" id="inline-3d-dash" href="./dashboard/?dataset=hm3d&scene=hm3d_00862&stage=6" data-magnetic>
+              <span class="dot" aria-hidden="true"></span>
+              <span>Open in full workbench ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="filmstrip" id="filmstrip"></div>
+      </div>
+    </section>
+
+    <!-- FORM B BENCHMARKS + STAGE-2 ROADMAP -->
+    <section class="crimson-section" id="benchmarks" data-reveal>
+      <div class="section-row">
+        <h2>Verified Stage-1 benchmarks</h2>
+        <div class="seg-surface" id="bench-tabs" role="tablist" aria-label="Benchmark tables"></div>
+      </div>
+      <div class="bench-wrap" id="bench-wrap"></div>
+
+      <div class="roadmap-strip">
+        <h3>Planned Stage-2 evaluation</h3>
+        <div class="roadmap-cols" id="roadmap-cols"></div>
+      </div>
+    </section>
+
+    <!-- FULL-BLEED SCARLET CRIMSON FINALE -->
+    <footer class="crimson-finale" id="footer-cta" data-reveal>
+      <div class="crimson-inner">
+        <h2>Inspect every 3D point, belief state, and frame trace live.</h2>
+        <div class="crimson-actions">
+          <a class="mag-snow mag-snow-lg" href="./dashboard/" data-magnetic>
+            <span class="dot" aria-hidden="true"></span>
+            <span>Open interactive 3D dashboard ↗</span>
+          </a>
+          <button class="pill-btn-finale" id="copy-bib-btn" type="button">Copy BibTeX</button>
+        </div>
+        <pre class="crimson-bibtex" id="bibtex-pre"></pre>
+      </div>
+    </footer>
+  </main>
 </body>
 </html>

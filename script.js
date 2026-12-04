@@ -1,180 +1,819 @@
-'use strict';
-const music = document.querySelector('#music');
-const video = document.querySelector('#film');
-const dialog = document.querySelector('#film-dialog');
-const sound = document.querySelector('#sound');
-const notice = document.querySelector('#audio-notice');
-const videoError = document.querySelector('#video-error');
-let context, gain, musicReady, musicStarted = false, muted = false;
-const musicLevel = 0.28;
+import {
+  BIBTEX,
+  BENCHMARKS,
+  HEADLINE_METRICS,
+  MODULES,
+  ROADMAP,
+  SEQUENCES,
+  SQR_CASE,
+  TESSE_CASE,
+} from './assets/truth-data.js';
+import {
+  initKineticScroll,
+  initMagneticButtons,
+  initObsidianCubeCanvas,
+  initOptionalAudio,
+  mountOnDemandCloud,
+  renderBenchmarkTable,
+} from './assets/motion-engine.js';
+import { initLusionMouseExperience } from './assets/lusion-cursor.js';
 
-// Unlock audio inside the video click; keep it silent until the film exits.
-function prepareMusic() {
-  if (musicReady) return musicReady;
-  try {
-    if (!context) {
-      context = new (window.AudioContext || window.webkitAudioContext)();
-      gain = context.createGain();
-      gain.gain.value = 0;
-      context.createMediaElementSource(music).connect(gain).connect(context.destination);
-    }
-    const resume = context.resume();
-    musicReady = Promise.all([resume, music.play()]).catch(() => {
-      musicReady = null;
-      return false;
-    });
-  } catch {
-    musicReady = null;
-    return Promise.resolve(false);
+function samplePolylineUniform(anchors, count) {
+  const segLens = [];
+  let total = 0;
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const len = Math.hypot(anchors[i + 1][0] - anchors[i][0], anchors[i + 1][1] - anchors[i][1]);
+    segLens.push(len);
+    total += len;
   }
-  return musicReady;
+  const out = [];
+  for (let k = 0; k < count; k++) {
+    let target = (k / Math.max(1, count - 1)) * total;
+    let idx = 0;
+    while (idx < segLens.length - 1 && target > segLens[idx]) {
+      target -= segLens[idx];
+      idx++;
+    }
+    const u = segLens[idx] > 1e-6 ? Math.min(1, target / segLens[idx]) : 0;
+    const p0 = anchors[idx];
+    const p1 = anchors[idx + 1];
+    out.push([p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u]);
+  }
+  return out;
 }
-function fadeTo(level, seconds = 2) {
-  if (!gain) return;
-  const now = context.currentTime;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setValueAtTime(gain.gain.value, now);
-  gain.gain.linearRampToValueAtTime(level, now + seconds);
+
+function buildCosmopolitanMorphShapes() {
+  const halfN = 24;
+
+  // Source: Isometric 3D bounding cube split into paired left & right halves
+  const srcOuterL = samplePolylineUniform(
+    [[196, 64], [82, 130], [82, 270], [196, 336]],
+    halfN
+  );
+  const srcInnerL = samplePolylineUniform(
+    [[196, 336], [196, 200], [196, 64]],
+    halfN
+  );
+
+  // Target: Cosmopolitan 3.0 faceted 45-deg chamfered spatial reticle brackets [ ]
+  const tgtOuterL = samplePolylineUniform(
+    [[152, 58], [66, 58], [48, 76], [48, 324], [66, 342], [152, 342]],
+    halfN
+  );
+  const tgtInnerL = samplePolylineUniform(
+    [[152, 342], [152, 316], [80, 316], [74, 310], [74, 90], [80, 84], [152, 84], [152, 58]],
+    halfN
+  );
+
+  const srcL = [...srcOuterL, ...srcInnerL];
+  const tgtL = [...tgtOuterL, ...tgtInnerL];
+  const mirror = (pts) => pts.map(([x, y]) => [400 - x, y]);
+
+  return {
+    srcL,
+    tgtL,
+    srcR: mirror(srcL),
+    tgtR: mirror(tgtL),
+    strokeSegs: [srcOuterL, srcInnerL, mirror(srcOuterL), mirror(srcInnerL)],
+    axisSegs: [
+      [[82, 130], [200, 198]],
+      [[318, 130], [200, 198]],
+      [[200, 198], [200, 336]],
+    ],
+    graphNodes: [
+      [200, 64],
+      [200, 198],
+      [82, 270],
+      [318, 270],
+    ],
+  };
 }
-function showAudioNotice() {
-  notice.textContent = '声音未能开启，请点击右上角声音按钮重试。';
-  notice.hidden = false;
-  sound.title = '点击开启声音';
-  sound.setAttribute('aria-label', '点击开启声音');
+
+function pointsToPath(pts, closed = true) {
+  const body = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+  return closed ? `${body} Z` : body;
 }
-async function startMusic() {
-  if (!musicStarted) music.currentTime = 0;
-  musicStarted = true;
-  const ready = await musicReady;
-  if (dialog.open) return;
-  if (!musicReady || ready === false || music.paused || !gain || context.state !== 'running') {
-    showAudioNotice();
+
+function lerpPoints(a, b, t) {
+  const out = new Array(a.length);
+  for (let i = 0; i < a.length; i++) {
+    out[i] = [a[i][0] + (b[i][0] - a[i][0]) * t, a[i][1] + (b[i][1] - a[i][1]) * t];
+  }
+  return out;
+}
+
+// Cosmopolitan 3.0 Cube-as-Bridge Opening Sequence (Isometric Wireframe -> [ Live 3D Cross-Cube ] -> Continuous Glide to Hero)
+function runObysOpening(cubeCtrl) {
+  const loader = document.getElementById('obys-loader');
+  const bg = document.getElementById('obys-bg');
+  const scanline = document.getElementById('obys-scanline');
+  const logo = document.getElementById('obys-logo');
+  const axesG = document.getElementById('obys-axes');
+  const strokesG = document.getElementById('obys-strokes');
+  const pathL = document.getElementById('obys-path-l');
+  const pathR = document.getElementById('obys-path-r');
+  const prg = document.getElementById('obys-prg');
+  const phaseEl = document.getElementById('obys-phase');
+  const numEl = document.getElementById('obys-num');
+  if (!loader || !bg || !logo || !axesG || !pathL || !pathR || !strokesG || !scanline || !prg) {
+    cubeCtrl?.setIntroState?.(null);
+    document.body.classList.add('is-hero-revealed');
+    document.body.classList.remove('is-obys-loading');
+    loader?.remove();
+    bg?.remove();
     return;
   }
-  notice.hidden = true;
-  fadeTo(muted ? 0 : musicLevel);
-}
-function closeFilm() { if (dialog.open) dialog.close(); }
-document.querySelector('#open-film').addEventListener('click', () => {
-  prepareMusic();
-  fadeTo(0, 0.15);
-  videoError.hidden = true;
-  dialog.showModal();
-  video.currentTime = 0;
-  video.play().catch(() => {
-    videoError.textContent = '视频未能播放，请使用播放器的播放按钮重试，或关闭视频进入音乐。';
-    videoError.hidden = false;
-  });
-});
-document.querySelector('#close-film').addEventListener('click', closeFilm);
-dialog.addEventListener('click', event => { if (event.target === dialog) closeFilm(); });
-dialog.addEventListener('close', () => { video.pause(); startMusic(); });
-video.addEventListener('ended', closeFilm);
-video.addEventListener('error', () => {
-  videoError.textContent = '视频加载失败。关闭视频后仍可进入音乐。';
-  videoError.hidden = false;
-});
-music.addEventListener('error', showAudioNotice);
-sound.addEventListener('click', async () => {
-  if (!notice.hidden && musicStarted) {
-    try {
-      if (!gain) prepareMusic();
-      await context.resume();
-      await music.play();
-      musicReady = Promise.resolve(true);
-      notice.hidden = true;
-    } catch { showAudioNotice(); return; }
-  } else {
-    muted = !muted;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cubeCtrl?.setIntroState?.(null);
+    document.body.classList.add('is-hero-revealed');
+    document.body.classList.remove('is-obys-loading');
+    loader.remove();
+    bg.remove();
+    return;
   }
-  music.muted = muted;
-  sound.setAttribute('aria-pressed', String(muted));
-  sound.setAttribute('aria-label', muted ? '取消静音' : '静音');
-  sound.title = muted ? '取消静音' : '静音';
-  if (musicStarted && !dialog.open) fadeTo(muted ? 0 : musicLevel, 0.2);
+
+  cubeCtrl?.setIntroState?.({ active: true, centerT: 0, scale: 0, rotYOffset: -0.85 });
+
+  const shapes = buildCosmopolitanMorphShapes();
+  const ns = 'http://www.w3.org/2000/svg';
+  const strokeEls = shapes.strokeSegs.map((seg) => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', pointsToPath(seg, false));
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', '#eafefe');
+    p.setAttribute('stroke-width', '1.9');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    strokesG.appendChild(p);
+    const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 280;
+    p.style.strokeDasharray = String(len);
+    p.style.strokeDashoffset = String(len);
+    return { el: p, len };
+  });
+
+  const axisEls = shapes.axisSegs.map((seg) => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', pointsToPath(seg, false));
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', '#eafefe');
+    p.setAttribute('stroke-opacity', '0.55');
+    p.setAttribute('stroke-width', '1.2');
+    p.setAttribute('stroke-linecap', 'round');
+    axesG.appendChild(p);
+    const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 140;
+    p.style.strokeDasharray = String(len);
+    p.style.strokeDashoffset = String(len);
+    return { el: p, len };
+  });
+
+  const nodeEls = shapes.graphNodes.map(([cx, cy]) => {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', String(cx));
+    c.setAttribute('cy', String(cy));
+    c.setAttribute('r', '3.2');
+    c.setAttribute('fill', '#8ceef3');
+    c.style.opacity = '0';
+    axesG.appendChild(c);
+    return c;
+  });
+
+  let rafId = 0;
+  const timers = [];
+  let finished = false;
+  let settling = false;
+  let skipping = false;
+  let phase2Armed = false;
+  let framingTriggered = false;
+  let phase3Triggered = false;
+
+  const later = (fn, ms) => {
+    const id = setTimeout(fn, ms);
+    timers.push(id);
+    return id;
+  };
+  const setCounter = (val, phaseName) => {
+    if (phaseName && phaseEl && phaseEl.textContent !== phaseName) {
+      phaseEl.textContent = phaseName;
+    }
+    if (!numEl) return;
+    const clamped = Math.max(0, Math.min(100, Math.round(val)));
+    numEl.textContent = clamped < 10 ? `0${clamped}` : String(clamped);
+  };
+
+  const easeInOutQuint = (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
+  const easeInOutExpo = (t) => (t === 0 ? 0 : t === 1 ? 1 : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
+  const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+  const finishOpening = () => {
+    if (settling || finished) return;
+    settling = true;
+    window.removeEventListener('pointerdown', onSkipClick);
+    window.removeEventListener('keydown', onSkipKey);
+    setCounter(100, 'SCENE');
+    prg.classList.add('is-exit');
+    scanline.classList.remove('is-pulsing');
+    cubeCtrl?.setIntroState?.(null);
+    document.body.classList.add('is-hero-revealed');
+    later(() => {
+      logo.classList.add('is-cleared');
+      loader.classList.add('is-done');
+      document.body.classList.remove('is-obys-loading');
+      later(() => {
+        finished = true;
+        loader.remove();
+        bg.remove();
+      }, 640);
+    }, 260);
+  };
+
+  const skipAll = () => {
+    if (skipping || settling || finished) return;
+    skipping = true;
+    cancelAnimationFrame(rafId);
+    while (timers.length) clearTimeout(timers.pop());
+    strokesG.replaceChildren();
+    pathL.setAttribute('d', pointsToPath(shapes.tgtL, true));
+    pathR.setAttribute('d', pointsToPath(shapes.tgtR, true));
+    pathL.setAttribute('fill', '#eafefe');
+    pathR.setAttribute('fill', '#eafefe');
+    pathL.setAttribute('fill-opacity', '1');
+    pathR.setAttribute('fill-opacity', '1');
+    pathL.setAttribute('stroke-opacity', '0');
+    pathR.setAttribute('stroke-opacity', '0');
+    logo.classList.remove('is-framing');
+    logo.classList.add('is-morphed', 'is-crimson-lit', 'is-spread');
+    bg.classList.add('is-parted');
+    document.body.classList.add('is-hero-revealed');
+    cubeCtrl?.setIntroState?.(null);
+    finishOpening();
+  };
+
+  const onSkipClick = () => skipAll();
+  const onSkipKey = (e) => {
+    if (e.key === 'Escape' || e.key === ' ') skipAll();
+  };
+  window.addEventListener('pointerdown', onSkipClick, { once: true });
+  window.addEventListener('keydown', onSkipKey, { once: true });
+
+  // Phase windows (ms)
+  const T1_END = 950;
+  const T2_END = 1850;
+  const T3_END = 2700;
+  const startMs = performance.now();
+
+  const frame = (now) => {
+    if (skipping || settling || finished) return;
+    const t = now - startMs;
+
+    if (t <= T1_END) {
+      // Phase 1: Isometric 3D wireframe cube + internal XYZ depth axes & nodes (RAY, 00 -> 35)
+      const u = Math.max(0, Math.min(1, t / T1_END));
+      const e = easeInOutQuint(u);
+      for (const s of strokeEls) s.el.style.strokeDashoffset = String(s.len * (1 - e));
+      const axU = Math.max(0, Math.min(1, (u - 0.18) / 0.72));
+      for (const a of axisEls) a.el.style.strokeDashoffset = String(a.len * (1 - axU));
+      const nodeAlpha = Math.max(0, Math.min(1, (u - 0.45) / 0.4));
+      for (const c of nodeEls) c.style.opacity = nodeAlpha.toFixed(3);
+      setCounter(e * 35, 'RAY');
+    } else if (t <= T2_END) {
+      // Phase 2: Morph isometric cube -> [ ] spatial brackets + birth live 3D Cross-Cube at exact center (CUBE, 35 -> 75)
+      if (!phase2Armed) {
+        phase2Armed = true;
+        strokesG.replaceChildren();
+        logo.classList.add('is-morphed');
+      }
+      const u = Math.max(0, Math.min(1, (t - T1_END) / (T2_END - T1_END)));
+      const e = easeInOutExpo(u);
+      pathL.setAttribute('d', pointsToPath(lerpPoints(shapes.srcL, shapes.tgtL, e), true));
+      pathR.setAttribute('d', pointsToPath(lerpPoints(shapes.srcR, shapes.tgtR, e), true));
+      pathL.setAttribute('fill', '#eafefe');
+      pathR.setAttribute('fill', '#eafefe');
+      pathL.setAttribute('stroke', '#eafefe');
+      pathR.setAttribute('stroke', '#eafefe');
+      pathL.setAttribute('stroke-width', '1.9');
+      pathR.setAttribute('stroke-width', '1.9');
+      pathL.setAttribute('fill-opacity', e.toFixed(3));
+      pathR.setAttribute('fill-opacity', e.toFixed(3));
+      pathL.setAttribute('stroke-opacity', (1 - e).toFixed(3));
+      pathR.setAttribute('stroke-opacity', (1 - e).toFixed(3));
+
+      if (!framingTriggered && u >= 0.28) {
+        framingTriggered = true;
+        logo.classList.add('is-framing');
+      }
+      const cubeU = Math.max(0, Math.min(1, (u - 0.18) / 0.82));
+      const cubeE = easeOutExpo(cubeU);
+      cubeCtrl?.setIntroState?.({
+        active: true,
+        centerT: 0,
+        scale: 0.44 * cubeE,
+        rotYOffset: -0.85 * (1 - cubeE),
+      });
+      setCounter(35 + u * 40, 'CUBE');
+    } else {
+      // Phase 3: Continuous live 3D Cube glide to Hero home (0.76, 0.63) + Crimson Spotlight & 4-line headline rise (SCENE, 75 -> 100)
+      if (!phase3Triggered) {
+        phase3Triggered = true;
+        pathL.setAttribute('d', pointsToPath(shapes.tgtL, true));
+        pathR.setAttribute('d', pointsToPath(shapes.tgtR, true));
+        pathL.setAttribute('fill-opacity', '1');
+        pathR.setAttribute('fill-opacity', '1');
+        pathL.setAttribute('stroke-opacity', '0');
+        pathR.setAttribute('stroke-opacity', '0');
+        bg.classList.add('is-parted');
+        scanline.classList.add('is-pulsing');
+        logo.classList.remove('is-framing');
+        logo.classList.add('is-crimson-lit', 'is-spread');
+        later(() => document.body.classList.add('is-hero-revealed'), 240);
+      }
+
+      const u = Math.max(0, Math.min(1, (t - T2_END) / (T3_END - T2_END)));
+      const e = easeInOutExpo(u);
+      const heroScale = window.innerWidth < 960 ? 0.42 : 0.48;
+      cubeCtrl?.setIntroState?.({
+        active: true,
+        centerT: e,
+        scale: 0.44 + (heroScale - 0.44) * e,
+        rotYOffset: 0,
+      });
+      setCounter(75 + u * 25, 'SCENE');
+      if (u >= 1) {
+        finishOpening();
+        return;
+      }
+    }
+
+    rafId = requestAnimationFrame(frame);
+  };
+
+  rafId = requestAnimationFrame(frame);
+}
+
+const kinetic = initKineticScroll();
+initMagneticButtons();
+initLusionMouseExperience();
+const heroCube = initObsidianCubeCanvas(
+  document.getElementById('hero-canvas'),
+  document.getElementById('hero-yolo-canvas')
+);
+runObysOpening(heroCube);
+initOptionalAudio(document.getElementById('audio-btn'), './burying.mp3');
+
+// Topbar drawer menu
+const menuBtn = document.getElementById('menu-btn');
+const drawer = document.getElementById('section-drawer');
+menuBtn.addEventListener('click', () => {
+  const open = drawer.hidden;
+  drawer.hidden = !open;
+  menuBtn.setAttribute('aria-expanded', String(open));
+});
+drawer.addEventListener('click', (e) => {
+  if (e.target.tagName === 'A') {
+    drawer.hidden = true;
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
 });
 
-const canvas = document.querySelector('#stardust');
-const ctx = canvas.getContext('2d');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let particles = [], lastPointer = null, frame = 0, width = 0, height = 0;
-let travel = 0, lastSpawn = -Infinity;
-function resize() {
-  width = innerWidth; height = innerHeight;
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+// ==================== 1. PORTAL CINEMA CURTAIN + CRISP RETINA 3D CLOUD ====================
+let portalSeq = SEQUENCES.find((s) => s.id === 'hm3d_00862') || SEQUENCES[0];
+let portalCloud = null;
+let portalMounting = null;
+
+const host3dEl = document.getElementById('portal-3d-host');
+const loadingPortalEl = document.getElementById('portal-loading');
+const titleEl = document.getElementById('portal-title');
+const statusEl = document.getElementById('portal-status');
+const orbitBtn = document.getElementById('portal-orbit-btn');
+const resetBtn = document.getElementById('portal-reset-btn');
+const dashLinkEl = document.getElementById('portal-dash-link');
+
+function syncOrbitUi() {
+  if (!portalCloud) return;
+  const on = portalCloud.isAutoOrbit();
+  orbitBtn.setAttribute('aria-pressed', String(on));
+  orbitBtn.textContent = on ? 'Auto-Orbit · On' : 'Auto-Orbit · Off';
 }
-resize(); addEventListener('resize', resize);
-// Four inward curves; long axis stays vertical. No rotation anywhere.
-function starPath(size) {
-  const x = size * 0.66;
-  ctx.beginPath(); ctx.moveTo(0, -size);
-  ctx.bezierCurveTo(x * 0.12, -size * 0.2, x * 0.23, -size * 0.07, x, 0);
-  ctx.bezierCurveTo(x * 0.23, size * 0.07, x * 0.12, size * 0.2, 0, size);
-  ctx.bezierCurveTo(-x * 0.12, size * 0.2, -x * 0.23, size * 0.07, -x, 0);
-  ctx.bezierCurveTo(-x * 0.23, -size * 0.07, -x * 0.12, -size * 0.2, 0, -size);
-  ctx.closePath();
+
+async function ensurePortalCloudLoaded() {
+  if (portalCloud) return portalCloud;
+  if (portalMounting) return portalMounting;
+
+  portalMounting = mountOnDemandCloud(host3dEl, portalSeq, statusEl, {
+    autoOrbit: true,
+    pointSize: 3.1,
+  })
+    .then((ctrl) => {
+      portalCloud = ctrl;
+      loadingPortalEl.classList.add('is-hidden');
+      syncOrbitUi();
+      return ctrl;
+    })
+    .catch((err) => {
+      statusEl.textContent = `Could not load 3D cloud: ${err.message}`;
+      loadingPortalEl.classList.add('is-hidden');
+      portalMounting = null;
+    });
+
+  return portalMounting;
 }
-function render(now) {
-  frame = 0;
-  ctx.clearRect(0, 0, width, height);
-  particles = particles.filter(p => now - p.born < p.life);
-  ctx.globalCompositeOperation = 'lighter';
-  for (const p of particles) {
-    const age = (now - p.born) / p.life;
-    const opacity = Math.pow(1 - age, 1.7) * p.opacity;
-    const size = p.size * (1 - age * 0.65);
-    ctx.save(); ctx.translate(p.x + p.dx * age, p.y + p.dy * age);
-    ctx.globalAlpha = opacity;
-    if (p.dot) {
-      ctx.fillStyle = '#c9fafa'; ctx.shadowColor = '#54bedf'; ctx.shadowBlur = 5;
-      ctx.beginPath(); ctx.arc(0, 0, size * 0.15, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.save(); ctx.translate(1.2, 0.5); ctx.globalAlpha = opacity * 0.32;
-      ctx.fillStyle = '#ff243d'; ctx.shadowColor = '#ff243d'; ctx.shadowBlur = 3;
-      starPath(size); ctx.fill(); ctx.restore();
-      ctx.fillStyle = '#8ceef3'; ctx.shadowColor = '#54bedf'; ctx.shadowBlur = size * 0.75;
-      starPath(size); ctx.fill();
-      ctx.fillStyle = '#c9fafa'; ctx.shadowColor = '#8ceef3'; ctx.shadowBlur = 3;
-      starPath(size * 0.76); ctx.fill();
+
+if ('IntersectionObserver' in window) {
+  const portalIo = new IntersectionObserver(
+    (entries) => {
+      if (entries[0]?.isIntersecting) {
+        portalIo.disconnect();
+        ensurePortalCloudLoaded();
+      }
+    },
+    { rootMargin: '420px 0px' }
+  );
+  portalIo.observe(host3dEl);
+} else {
+  ensurePortalCloudLoaded();
+}
+
+async function selectPortalSeq(seqId) {
+  const next = SEQUENCES.find((s) => s.id === seqId);
+  if (!next) return;
+  portalSeq = next;
+  titleEl.textContent = `${next.title} — ${next.statLine}`;
+  dashLinkEl.href = next.dashboardUrl;
+  document.querySelectorAll('#portal-seq-tabs .seg-crimson-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.seq === seqId);
+  });
+  const ctrl = await ensurePortalCloudLoaded();
+  if (ctrl) await ctrl.switchSequence(next);
+}
+
+document.getElementById('portal-seq-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg-crimson-btn');
+  if (btn) selectPortalSeq(btn.dataset.seq);
+});
+
+orbitBtn.addEventListener('click', async () => {
+  const ctrl = await ensurePortalCloudLoaded();
+  if (!ctrl) return;
+  ctrl.setAutoOrbit(!ctrl.isAutoOrbit());
+  syncOrbitUi();
+});
+
+resetBtn.addEventListener('click', async () => {
+  const ctrl = await ensurePortalCloudLoaded();
+  ctrl?.resetView();
+});
+
+host3dEl.addEventListener(
+  'pointerdown',
+  () => {
+    if (portalCloud) {
+      portalCloud.setAutoOrbit(false);
+      syncOrbitUi();
     }
-    ctx.restore();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  if (particles.length) frame = requestAnimationFrame(render);
+  },
+  { passive: true }
+);
+
+// ==================== 2. SWISS KPI MATRIX & 3-STAGE PIPELINE ====================
+document.getElementById('swiss-kpis').innerHTML = HEADLINE_METRICS.map(
+  (m) => `
+    <div class="swiss-kpi-cell">
+      <span class="swiss-kpi-num">${m.value}</span>
+      <span class="swiss-kpi-label">${m.label}</span>
+      <p class="swiss-kpi-detail">${m.detail}</p>
+    </div>
+  `
+).join('');
+
+document.getElementById('module-list').innerHTML = MODULES.map(
+  (m) => `
+    <article class="module-row">
+      <div>
+        <h3>${m.step}</h3>
+        <div class="module-meta">${m.title}</div>
+      </div>
+      <div>
+        <p>${m.summary}</p>
+        <div class="module-meta">${m.highlights.join(' · ')}</div>
+      </div>
+    </article>
+  `
+).join('');
+
+// ==================== 3. MICRO-LAB 1: TESSE SIDE-BY-SIDE SYNCED PAIR + BELIEF LEDGER ====================
+const tesseRoot = document.getElementById('tesse-lab-root');
+let activeTesseVariant = 'ours';
+let activeLedgerId = 'desk-o361';
+
+function getBoxFocusClass(focusType, boxKind) {
+  if (focusType === 'all') return 'is-focused';
+  if (focusType === 'desk' && (boxKind === 't1-desk' || boxKind === 't2-ghost')) return 'is-focused';
+  if (focusType === 'cabinet' && boxKind === 't2-cabinet') return 'is-focused';
+  return 'is-dimmed';
 }
-addEventListener('pointermove', event => {
-  if (reduced.matches || event.pointerType === 'touch' || document.hidden) return;
-  const now = performance.now();
-  const current = {x: event.clientX, y: event.clientY, time: now};
-  if (!lastPointer || now - lastPointer.time > 120) {
-    lastPointer = current; travel = 0; lastSpawn = -Infinity; return;
-  }
-  const dx = current.x - lastPointer.x, dy = current.y - lastPointer.y;
-  const distance = Math.hypot(dx, dy);
-  const speed = distance / Math.max(1, now - lastPointer.time);
-  travel += distance;
-  // Sample by distance AND time. Fast sweeps leave isolated sparks, never a filled line.
-  const spacing = 12 + Math.min(speed * 12, 60);
-  const interval = Math.min(60, 30 + speed * 6);
-  if (distance > 0 && travel >= spacing && now - lastSpawn >= interval) {
-    particles.push({x: current.x, y: current.y,
-      size: Math.random() < 0.1 ? 20 + Math.random() * 10 : 4.5 + Math.random() * 9,
-      opacity: 0.34 + Math.random() * 0.3, life: 600 + Math.random() * 300, born: now,
-      dx: (Math.random() - 0.5) * 12, dy: (Math.random() - 0.5) * 16,
-      dot: Math.random() < 0.32});
-    travel = 0; lastSpawn = now;
-  }
-  if (particles.length > 40) particles.splice(0, particles.length - 40);
-  lastPointer = current;
-  if (!frame && particles.length) frame = requestAnimationFrame(render);
-}, {passive: true});
-function clearTrail() {
-  cancelAnimationFrame(frame); frame = 0; particles = []; lastPointer = null;
-  travel = 0; lastSpawn = -Infinity;
-  ctx.clearRect(0, 0, width, height);
+
+function renderTesseLab() {
+  const v = TESSE_CASE.variants[activeTesseVariant];
+  const ghostCls = v.ghostState === 'retracted' ? 'is-cleared' : 'is-ghost';
+  const ghostLbl = v.ghostState === 'retracted' ? 'O(361) [P] → [A] Retracted' : 'O(361) Stale Ghost [P]';
+  const activeEvent = TESSE_CASE.ledgerEvents.find((ev) => ev.id === activeLedgerId) || TESSE_CASE.ledgerEvents[0];
+
+  const ledgerHtml = TESSE_CASE.ledgerEvents
+    .map(
+      (ev) => `
+        <button type="button" class="ledger-btn ${ev.id === activeLedgerId ? 'is-active' : ''}" data-ledger="${ev.id}">
+          <div class="ledger-row-head">
+            <span>${ev.title}</span>
+            <span class="ledger-tag">${ev.transition}</span>
+          </div>
+          <p class="ledger-trace">${ev.trace}</p>
+        </button>
+      `
+    )
+    .join('');
+
+  tesseRoot.innerHTML = `
+    <div class="col-span-7 tesse-frames">
+      <figure class="tesse-fig">
+        <div class="tesse-img-stage" data-no-fluid="true">
+          <img src="${TESSE_CASE.t1Img}" alt="${TESSE_CASE.t1Label}">
+          <div class="lab-box ${getBoxFocusClass(activeEvent.focus, 't1-desk')}" data-box="t1-desk" style="left:${TESSE_CASE.t1Box.left}%;top:${TESSE_CASE.t1Box.top}%;width:${TESSE_CASE.t1Box.width}%;height:${TESSE_CASE.t1Box.height}%">
+            <span>${TESSE_CASE.t1Box.label}</span>
+          </div>
+        </div>
+        <figcaption>${TESSE_CASE.t1Label}</figcaption>
+      </figure>
+      <figure class="tesse-fig">
+        <div class="tesse-img-stage" data-no-fluid="true">
+          <img src="${TESSE_CASE.t2Img}" alt="${TESSE_CASE.t2Label}">
+          <div class="lab-box ${ghostCls} ${getBoxFocusClass(activeEvent.focus, 't2-ghost')}" data-box="t2-ghost" style="left:${TESSE_CASE.t2GhostBox.left}%;top:${TESSE_CASE.t2GhostBox.top}%;width:${TESSE_CASE.t2GhostBox.width}%;height:${TESSE_CASE.t2GhostBox.height}%">
+            <span>${ghostLbl}</span>
+          </div>
+          ${v.cabinetVisible ? `
+            <div class="lab-box ${getBoxFocusClass(activeEvent.focus, 't2-cabinet')}" data-box="t2-cabinet" style="left:${TESSE_CASE.t2NewBox.left}%;top:${TESSE_CASE.t2NewBox.top}%;width:${TESSE_CASE.t2NewBox.width}%;height:${TESSE_CASE.t2NewBox.height}%">
+              <span>${TESSE_CASE.t2NewBox.label}</span>
+            </div>` : ''}
+        </div>
+        <figcaption>${TESSE_CASE.t2Label}</figcaption>
+      </figure>
+    </div>
+    <div class="col-span-5 ledger-panel">
+      <div class="ledger-summary">
+        <h3>${v.name}</h3>
+        <p>${v.summary}</p>
+      </div>
+      <div class="ledger-rows" id="ledger-rows">${ledgerHtml}</div>
+      <div class="lab-kv-list">
+        <div class="lab-kv"><span>Office Change F1</span><strong>${v.changeF1}</strong></div>
+        <div class="lab-kv"><span>Query SR</span><strong>${v.querySR}</strong></div>
+        <div class="lab-kv"><span>Stale Rate</span><strong>${v.staleRate}</strong></div>
+        <div class="lab-kv"><span>Update Delay</span><strong>${v.delay}</strong></div>
+      </div>
+      <a class="mag-ice" href="${TESSE_CASE.dashboardUrl}" data-magnetic style="align-self:flex-start">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Inspect TESSE in 3D dashboard ↗</span>
+      </a>
+    </div>
+  `;
+
+  initMagneticButtons('#tesse-lab-root [data-magnetic]');
 }
-reduced.addEventListener('change', clearTrail);
-addEventListener('blur', () => { lastPointer = null; });
-document.addEventListener('visibilitychange', () => { if (document.hidden) clearTrail(); });
+
+renderTesseLab();
+
+document.getElementById('tesse-variant-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-tv]');
+  if (!btn) return;
+  activeTesseVariant = btn.dataset.tv;
+  document.querySelectorAll('#tesse-variant-tabs .seg-crimson-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.tv === activeTesseVariant);
+  });
+  renderTesseLab();
+});
+
+tesseRoot.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-ledger]');
+  if (!btn) return;
+  activeLedgerId = btn.dataset.ledger;
+  renderTesseLab();
+});
+
+tesseRoot.addEventListener('pointerover', (e) => {
+  const btn = e.target.closest('[data-ledger]');
+  if (!btn || btn.dataset.ledger === activeLedgerId) return;
+  const ev = TESSE_CASE.ledgerEvents.find((item) => item.id === btn.dataset.ledger);
+  if (!ev) return;
+  tesseRoot.querySelectorAll('.lab-box[data-box]').forEach((boxEl) => {
+    boxEl.classList.remove('is-focused', 'is-dimmed');
+    boxEl.classList.add(getBoxFocusClass(ev.focus, boxEl.dataset.box));
+  });
+});
+
+tesseRoot.addEventListener('pointerleave', () => {
+  const ev = TESSE_CASE.ledgerEvents.find((item) => item.id === activeLedgerId);
+  if (!ev) return;
+  tesseRoot.querySelectorAll('.lab-box[data-box]').forEach((boxEl) => {
+    boxEl.classList.remove('is-focused', 'is-dimmed');
+    boxEl.classList.add(getBoxFocusClass(ev.focus, boxEl.dataset.box));
+  });
+});
+
+// ==================== 4. MICRO-LAB 2: COLLAPSIBLE DIRECTORY + 2x3 SOM ====================
+const dirPanel = document.getElementById('dir-tree-panel');
+const somWrap = document.getElementById('dir-som-wrap');
+let sqrMode = 'visual';
+
+function renderTreeNode(node) {
+  const hasKids = Array.isArray(node.children) && node.children.length > 0;
+  const cls = node.status === 'wrong' ? 'is-wrong' : node.status === 'match' ? 'is-match' : '';
+  if (!hasKids) {
+    return `<button type="button" class="tree-toggle ${cls}" data-pick-role="${node.status || 'neutral'}">${node.label}</button>`;
+  }
+  const openAttr = node.expanded || node.id === 'bldg' ? 'open' : '';
+  return `
+    <details ${openAttr}>
+      <summary class="tree-toggle">${node.label}</summary>
+      <div class="tree-branch">${node.children.map(renderTreeNode).join('')}</div>
+    </details>
+  `;
+}
+
+dirPanel.innerHTML = SQR_CASE.directoryTree.map(renderTreeNode).join('');
+
+document.getElementById('memory-bars').innerHTML = `
+  <div class="mem-bar-row">
+    <div class="mem-bar-head"><span>${SQR_CASE.memoryComparison.oursLabel}</span><strong>${SQR_CASE.memoryComparison.oursMB.toFixed(2)} MB</strong></div>
+    <div class="mem-track"><div class="mem-fill is-ours"></div></div>
+  </div>
+  <div class="mem-bar-row">
+    <div class="mem-bar-head"><span>${SQR_CASE.memoryComparison.hovsgLabel}</span><strong>${SQR_CASE.memoryComparison.hovsgMB.toLocaleString()} MB</strong></div>
+    <div class="mem-track"><div class="mem-fill is-hov"></div></div>
+  </div>
+  <div class="mem-bar-row">
+    <div class="mem-bar-head"><span>${SQR_CASE.memoryComparison.cgLabel}</span><strong>${SQR_CASE.memoryComparison.cgMB.toLocaleString()} MB</strong></div>
+    <div class="mem-track"><div class="mem-fill is-cg"></div></div>
+  </div>
+`;
+
+function renderSqrPanel() {
+  const m = SQR_CASE.modes[sqrMode];
+  const tilesHtml = SQR_CASE.tiles
+    .map((t) => {
+      const cls =
+        sqrMode === 'text' && t.role === 'text'
+          ? 'is-wrong'
+          : sqrMode === 'visual' && t.role === 'visual'
+          ? 'is-right'
+          : '';
+      return `<div class="som-tile ${cls}"><img src="${t.src}" alt="${t.caption}" loading="lazy"><span>${t.caption}</span></div>`;
+    })
+    .join('');
+
+  somWrap.innerHTML = `
+    <div class="som-sheet-wrap" data-no-fluid="true">
+      <div class="som-grid">${tilesHtml}</div>
+      <div class="som-diagnosis">
+        <strong>${m.name} → ${m.picked}</strong>
+        <p style="margin:6px 0 0">${m.detail}</p>
+      </div>
+    </div>
+  `;
+}
+
+renderSqrPanel();
+
+document.getElementById('sqr-mode-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sm]');
+  if (!btn) return;
+  sqrMode = btn.dataset.sm;
+  document.querySelectorAll('#sqr-mode-tabs .seg-surface-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.sm === sqrMode);
+  });
+  renderSqrPanel();
+});
+
+dirPanel.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pick-role]');
+  if (!btn) return;
+  const role = btn.dataset.pickRole;
+  sqrMode = role === 'wrong' ? 'text' : 'visual';
+  document.querySelectorAll('#sqr-mode-tabs .seg-surface-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.sm === sqrMode);
+  });
+  renderSqrPanel();
+});
+
+// ==================== 5. MICRO-LAB 3: HORIZONTAL FILMSTRIP + INLINE 3D DRAWER ====================
+const inlineToggleBtn = document.getElementById('inline-3d-toggle');
+const inlineDrawer = document.getElementById('inline-3d-drawer');
+const inlineHost = document.getElementById('inline-3d-host');
+const inlineStatus = document.getElementById('inline-3d-status');
+const inlineDash = document.getElementById('inline-3d-dash');
+const filmstripEl = document.getElementById('filmstrip');
+
+let inlineCloud = null;
+let inlineSeqId = 'hm3d_00862';
+
+filmstripEl.innerHTML = SEQUENCES.map(
+  (s) => `
+    <article class="strip-card" data-strip-id="${s.id}">
+      <div>
+        <a class="strip-thumb-link" href="${s.dashboardUrl}">
+          <img src="${s.thumb}" alt="${s.title}" loading="lazy">
+        </a>
+        <div class="strip-card-body">
+          <div class="strip-stat">${s.statLine}</div>
+          <h3>${s.title}</h3>
+          <p>${s.summary}</p>
+        </div>
+      </div>
+      <div class="strip-actions">
+        <button type="button" class="strip-btn" data-preview-seq="${s.id}">Preview 3D</button>
+        <a class="strip-dash" href="${s.dashboardUrl}">Workbench ↗</a>
+      </div>
+    </article>
+  `
+).join('');
+
+async function loadInlineSeq(seqId) {
+  const seq = SEQUENCES.find((s) => s.id === seqId) || SEQUENCES[0];
+  inlineSeqId = seq.id;
+  inlineDrawer.hidden = false;
+  inlineToggleBtn.setAttribute('aria-expanded', 'true');
+  inlineToggleBtn.textContent = `Hide inline 3D drawer (${seq.title})`;
+  inlineDash.href = seq.dashboardUrl;
+  filmstripEl.querySelectorAll('.strip-card').forEach((card) => {
+    card.classList.toggle('is-live', card.dataset.stripId === seq.id);
+  });
+  kinetic.remeasure();
+
+  try {
+    if (!inlineCloud) {
+      inlineCloud = await mountOnDemandCloud(inlineHost, seq, inlineStatus);
+    } else {
+      await inlineCloud.switchSequence(seq);
+    }
+  } catch (err) {
+    inlineStatus.textContent = `Could not load ${seq.title}: ${err.message}`;
+  }
+}
+
+inlineToggleBtn.addEventListener('click', () => {
+  if (!inlineDrawer.hidden) {
+    inlineDrawer.hidden = true;
+    inlineToggleBtn.setAttribute('aria-expanded', 'false');
+    inlineToggleBtn.textContent = 'Open inline 3D point cloud';
+    kinetic.remeasure();
+    return;
+  }
+  loadInlineSeq(inlineSeqId);
+});
+
+filmstripEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-preview-seq]');
+  if (!btn) return;
+  loadInlineSeq(btn.dataset.previewSeq);
+  inlineDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+// ==================== 6. BENCHMARKS + ROADMAP + BIBTEX ====================
+const benchTabs = document.getElementById('bench-tabs');
+const benchWrap = document.getElementById('bench-wrap');
+const benchOrder = ['runtime', 'dynamic', 'retrieval', 'mapping', 'capability', 'ablations'];
+
+benchTabs.innerHTML = benchOrder
+  .map((k, idx) => `<button type="button" class="seg-surface-btn ${idx === 0 ? 'is-active' : ''}" data-bk="${k}">${BENCHMARKS[k].tabLabel}</button>`)
+  .join('');
+
+function showBench(k) {
+  benchTabs.querySelectorAll('.seg-surface-btn').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.bk === k);
+  });
+  renderBenchmarkTable(benchWrap, BENCHMARKS[k]);
+}
+showBench('runtime');
+
+benchTabs.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bk]');
+  if (b) showBench(b.dataset.bk);
+});
+
+document.getElementById('roadmap-cols').innerHTML = ROADMAP.map(
+  (r) => `
+    <div class="roadmap-col">
+      <h3>${r.title}</h3>
+      <p>${r.detail}</p>
+    </div>
+  `
+).join('');
+
+document.getElementById('bibtex-pre').textContent = BIBTEX;
+const copyBtn = document.getElementById('copy-bib-btn');
+copyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(BIBTEX);
+    copyBtn.textContent = 'Copied ✓';
+    setTimeout(() => { copyBtn.textContent = 'Copy BibTeX'; }, 1600);
+  } catch {
+    copyBtn.textContent = 'Select text below';
+  }
+});

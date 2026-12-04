@@ -1,0 +1,204 @@
+{
+  "schema_version": "3.0",
+  "paper_title": "Cosmopolitan: Online Text-Native, Revisable 3D Scene Graphs for Lifelong Mapping",
+  "verified_batch_id": "paper-v3-formal-20261201-095937",
+  "headline_kpis": [
+    {
+      "id": "fast_loop",
+      "value": "0.12–0.19 s/f",
+      "label": "Fast-Loop Update",
+      "detail": "5–8 Hz online geometry on RTX 4090 (0.17 s/f on HM3DSem)"
+    },
+    {
+      "id": "stale_rate",
+      "value": "0.0%",
+      "label": "Dynamic Stale Rate",
+      "detail": "Zero stale returns on TESSE Office (76.9% Change F1) & Apartment"
+    },
+    {
+      "id": "scene_memory",
+      "value": "3.00 MB",
+      "label": "8-Scene Memory",
+      "detail": "~500× smaller than CLIP feature banks (1,493–1,638 MB)"
+    },
+    {
+      "id": "walks_retrieval",
+      "value": "48.0% / 51.7%",
+      "label": "Walks Top-5 Retrieval",
+      "detail": "1.5×–1.8× HOV-SG Top-10 on Obj–Rm / Obj–Rm–Flr"
+    }
+  ],
+  "table1_capability_matrix": {
+    "caption": "Qualitative comparison of open-vocabulary 3D scene graphs and online semantic maps.",
+    "columns": ["OV", "Onl.", "CLIP-free", "Rev.", "Img.", "Hier."],
+    "column_notes": {
+      "OV": "Open-vocabulary semantics",
+      "Onl.": "Online incremental mapping",
+      "CLIP-free": "No stored visual CLIP feature bank",
+      "Rev.": "Non-destructive belief revision",
+      "Img.": "On-demand visual lookup via revisable source links",
+      "Hier.": "Multi-level spatial hierarchy"
+    },
+    "rows": [
+      { "method": "Hydra", "values": ["no", "yes", "yes", "no", "no", "yes"] },
+      { "method": "ConceptGraphs", "values": ["yes", "no", "no", "no", "no", "no"] },
+      { "method": "HOV-SG", "values": ["yes", "no", "no", "no", "no", "yes"] },
+      { "method": "Khronos", "values": ["partial", "yes", "partial", "partial", "no", "yes"] },
+      { "method": "DualMap†", "values": ["yes", "yes", "no", "partial", "no", "no"], "note": "Object map (non-scene-graph)" },
+      { "method": "ThinkGraphs", "values": ["yes", "yes", "no", "no", "no", "no"] },
+      { "method": "INHerit-SG", "values": ["yes", "yes", "yes", "no", "partial", "yes"] },
+      { "method": "Cosmopolitan", "highlight": true, "values": ["yes", "yes", "yes", "yes", "yes", "yes"] }
+    ],
+    "footnote": "○: partial support. †Object map (non-scene-graph)."
+  },
+  "table2_semantic_mapping": {
+    "caption": "Open-vocabulary 3D semantic segmentation (% ↑, HOV-SG protocol).",
+    "groups": [
+      {
+        "label": "Offline dense CLIP / volumetric mapping",
+        "rows": [
+          { "method": "ConceptGraphs (ViT-H/14)", "replica": [18.0, 23.0, 30.0], "scannet": [16.0, 20.0, 28.0] },
+          { "method": "HOV-SG (ViT-H/14)", "replica": [23.1, 38.6, 30.4], "scannet": [22.2, 30.3, 43.1] },
+          { "method": "OV-Octree-Graph (OVSeg)", "replica": [32.0, 55.3, 41.4], "scannet": [39.3, 50.8, 60.1] }
+        ]
+      },
+      {
+        "label": "Online / incremental open-vocabulary mapping",
+        "rows": [
+          { "method": "OGScene3D‡ (Gemma)", "replica": [30.16, 43.41, 42.11], "scannet": [29.44, 36.34, 46.41] },
+          { "method": "DualMap† (MobileCLIP)", "replica": [25.38, 52.07, 40.24], "scannet": [null, null, null] },
+          { "method": "Cosmopolitan (CLIP-free)", "highlight": true, "replica": [11.92, 22.73, 26.97], "scannet": [15.21, 18.74, 31.60] }
+        ]
+      }
+    ],
+    "hm3d_hierarchy": {
+      "scenes": 8,
+      "floor_acc": 93.75,
+      "hydra_room_precision": 90.46,
+      "hydra_room_recall": 61.65,
+      "hovsg_room_precision": 84.10,
+      "hovsg_room_recall": 83.59,
+      "watershed_room_precision": 82.55,
+      "watershed_room_recall": 84.43,
+      "instance_precision": 67.62,
+      "instance_recall": 44.33,
+      "instance_f1": 53.20,
+      "room_naming_matched_rooms": 104,
+      "room_naming_macro_pr": [47.70, 52.18],
+      "room_naming_micro_pr": [48.08, 52.88]
+    },
+    "representation_ablation": {
+      "note": "Matched geometry & backend: Zero-CLIP text-native vs. OpenCLIP ViT-H/14 (0.65 vis + 0.35 txt).",
+      "hm3d_obj_classes": 1624,
+      "top_k_labels": ["Top-5", "Top-10", "Top-25", "Top-100", "Top-250", "Top-500"],
+      "zero_clip": {
+        "hm3d_top_k": [33.19, 37.30, 43.46, 54.96, 67.32, 77.41],
+        "hm3d_auc": 82.33,
+        "replica": [11.92, 22.73, 26.97],
+        "scannet": [15.21, 18.74, 31.60]
+      },
+      "openclip_fuse65": {
+        "hm3d_top_k": [32.19, 41.04, 49.70, 60.89, 71.76, 83.69],
+        "hm3d_auc": 85.90,
+        "replica": [13.11, 25.88, 30.18],
+        "scannet": [16.53, 19.20, 37.70]
+      }
+    },
+    "footnote": "mIoU / fwIoU / mAcc (% ↑) on Replica (8 scenes) & ScanNet (5 scenes). ‡Incremental 3D Gaussian graph. †Object map (non-scene-graph); ScanNet omitted for protocol parity."
+  },
+  "table3_runtime_efficiency": {
+    "caption": "Mapping time (s/frame ↓) and 8-scene HM3DSem scene-memory storage (MB ↓).",
+    "rows": [
+      { "method": "ConceptGraphs", "replica_s": 4.19, "scannet_s": 6.30, "storage_mb": 1638 },
+      { "method": "HOV-SG", "replica_s": 42.01, "scannet_s": 8.04, "storage_mb": 1493 },
+      { "method": "DualMap†", "replica_s": 0.28, "scannet_s": null, "storage_mb": null },
+      { "method": "Cosmopolitan (fast loop)", "highlight": true, "replica_s": 0.19, "scannet_s": 0.12, "storage_mb": null },
+      { "method": "Cosmopolitan (end-to-end)", "highlight": true, "replica_s": 3.70, "scannet_s": 2.96, "storage_mb": 3.00 }
+    ],
+    "per_dataset_breakdown": [
+      { "dataset": "Replica (8)", "fast_ms": 189.8, "e2e_s": 3.70, "calls_per_scene": 185.3, "tokens_per_kf": 3442, "ram_gb": 1.40, "text_mb_per_scene": 1.33 },
+      { "dataset": "ScanNet (5)", "fast_ms": 116.9, "e2e_s": 2.96, "calls_per_scene": 251.8, "tokens_per_kf": 2258, "ram_gb": 1.18, "text_mb_per_scene": 2.03 },
+      { "dataset": "HM3DSem (8)", "fast_ms": 174.6, "e2e_s": 2.97, "calls_per_scene": 267.8, "tokens_per_kf": 2651, "ram_gb": 1.45, "text_mb_per_scene": 0.38, "note": "3.00 MB total text-native memory across 8 scenes; 27.3 MB with 3D surface samples; 216.8 MB SQLite history with external RGB links." }
+    ],
+    "footnote": "Measured on RTX 4090. ConceptGraphs & HOV-SG cited from DualMap†. Storage reports exported text-native scene memory (full state: 27.3 MB with 3D samples; 216.8 MB SQLite history)."
+  },
+  "table4_tesse_dynamic": {
+    "caption": "Lifelong scene maintenance on TESSE Apartment (6 changes) and Office (8 changes), ground-truth poses.",
+    "scenes": {
+      "apartment": {
+        "changes": 6,
+        "variants": {
+          "frozen": { "change_f1": 0.0, "query_sr": "0/7", "query_sr_pct": 0.0, "stale_rate": 25.0, "update_delay_s": null, "precision": 0.0, "recall": 0.0 },
+          "append": { "change_f1": 50.0, "query_sr": "2/7", "query_sr_pct": 28.57, "stale_rate": 25.0, "update_delay_s": 0.00, "precision": 100.0, "recall": 33.33 },
+          "ours": { "change_f1": 50.0, "query_sr": "2/7", "query_sr_pct": 28.57, "stale_rate": 0.0, "update_delay_s": 0.80, "precision": 100.0, "recall": 33.33 }
+        }
+      },
+      "office": {
+        "changes": 8,
+        "variants": {
+          "frozen": { "change_f1": 0.0, "query_sr": "0/9", "query_sr_pct": 0.0, "stale_rate": 60.0, "update_delay_s": null, "precision": 0.0, "recall": 0.0 },
+          "append": { "change_f1": 22.2, "query_sr": "1/9", "query_sr_pct": 11.11, "stale_rate": 80.0, "update_delay_s": 0.20, "precision": 100.0, "recall": 12.50 },
+          "ours": { "change_f1": 76.9, "query_sr": "5/9", "query_sr_pct": 55.56, "stale_rate": 0.0, "update_delay_s": 0.10, "precision": 100.0, "recall": 62.50 }
+        }
+      }
+    },
+    "footnote": "Query SR: current-state query success rate. Stale rate: fraction of removed/moved objects still reported at their old location. Append and Ours both achieve 100% update precision."
+  },
+  "table5_ablations": {
+    "caption": "Front-end & local alignment ablation on RGB-D streams (2-scene mean: Replica room0 + ScanNet scene0050_00) and controlled synthetic backend solver ablation.",
+    "frontend_rows": [
+      { "variant": "Full Cosmopolitan", "highlight": true, "calls_per_scene": 312.5, "latency_ms": 331, "miou": 12.42, "room0_miou": 11.92, "scannet0050_miou": 12.92 },
+      { "variant": "w/o Cross-view reuse", "calls_per_scene": 306.0, "latency_ms": 382, "miou": 13.67, "room0_miou": 17.51, "scannet0050_miou": 9.82 },
+      { "variant": "Synchronous VLM", "calls_per_scene": 332.5, "latency_ms": 5044, "miou": 10.32, "room0_miou": 11.13, "scannet0050_miou": 9.51 },
+      { "variant": "w/o Local alignment", "calls_per_scene": 283.0, "latency_ms": 386, "miou": 12.00, "room0_miou": 13.06, "scannet0050_miou": 10.93 }
+    ],
+    "backend_summary": [
+      { "variant": "Full relational solver (Discrete Joint BP)", "highlight": true, "avg_f1": 74.5, "stale_rate": 22.2, "p95_ms": 1.33, "locality_pct": 3.5 },
+      { "variant": "Uncoupled single-step baseline (Alternating MAP)", "avg_f1": 33.3, "stale_rate": 50.0, "p95_ms": 1.60, "locality_pct": 3.5 },
+      { "variant": "Iterative pose-realignment variant (Hybrid iSAM-EM)", "avg_f1": 74.5, "stale_rate": 22.2, "p95_ms": 2.15, "locality_pct": 3.5 }
+    ],
+    "footnote": "Identical keyframe streams and review caps across front-end variants; latency is median blocking wall time per frame. Controlled backend ablation spans 6 synthetic dynamic tests; 50–200-node retractions touch 3.5% of nodes."
+  },
+  "table6_retrieval": {
+    "caption": "Hierarchical language-grounded retrieval on HM3DSem (% ↑).",
+    "baselines": [
+      { "method": "ConceptGraphs†", "walks_obj_rm": 29.26, "walks_obj_rm_flr": 16.31, "sqr_top1": 17.25, "sqr_r5": 48.61 },
+      { "method": "HOV-SG", "walks_obj_rm": 31.48, "walks_obj_rm_flr": 28.00, "sqr_top1": 25.00, "sqr_r5": 45.25 },
+      { "method": "OVSG", "walks_obj_rm": null, "walks_obj_rm_flr": null, "sqr_top1": 26.16, "sqr_r5": 54.98 },
+      { "method": "KeySG", "walks_obj_rm": null, "walks_obj_rm_flr": null, "sqr_top1": 26.62, "sqr_r5": 39.58 },
+      { "method": "INHerit-SG", "walks_obj_rm": null, "walks_obj_rm_flr": null, "sqr_top1": 32.99, "sqr_r5": 62.27 }
+    ],
+    "ours_split_label": "Ours (full 8-scene Walks; 8-scene SQR subset, 192 queries)",
+    "ours": [
+      { "method": "Cosmopolitan (Text only)", "highlight": true, "walks_obj_rm": 48.03, "walks_obj_rm_flr": 51.69, "sqr_top1": 28.65, "sqr_r5": 63.54, "sqr_sr1m": 39.58, "sqr_cat": 68.75 },
+      { "method": "Cosmopolitan (+ Visual lookup)", "highlight": true, "walks_obj_rm": null, "walks_obj_rm_flr": null, "sqr_top1": 29.69, "sqr_r5": 62.50, "sqr_sr1m": 38.54, "sqr_cat": 69.79 }
+    ],
+    "footnote": "†Ground-truth floors. Walks: baselines report Top-10, Cosmopolitan reports stricter Top-5 (279 Obj–Rm / 325 Obj–Rm–Flr). SQR baselines use 36 scenes (Main-864); Cosmopolitan reports 8-scene subset (main_192, 192 queries)."
+  },
+  "stage2_roadmap": [
+    {
+      "id": "go2_nav",
+      "tag": "REAL ROBOT · H1–H3",
+      "title": "Unitree Go2 + Livox Mid-360S Indoor/Outdoor Navigation",
+      "summary": "Short-window local LiDAR point-cloud accumulation + Z-buffer foreground occlusion culling + RealSense D435i on Jetson Orin across real static and dynamic indoor/outdoor tasks."
+    },
+    {
+      "id": "sqr_864",
+      "tag": "RETRIEVAL · H2",
+      "title": "Full 36-Scene HM3DSem-SQR (Main-864)",
+      "summary": "Scaling from 8 scenes (192 queries) to all 36 scenes (864 queries) for exact denominator parity with INHerit-SG, plus attribute-wise visual-lookup flip analysis and multi-building provenance."
+    },
+    {
+      "id": "3rscan_relations",
+      "tag": "RELATIONS · H1",
+      "title": "3RScan / 3DSSG Relation Triplet Recall@K",
+      "summary": "Benchmarking directed {sup, in, cnt} physical support triplets against Open3DSG with strict subject/object instance, class, and direction matching."
+    },
+    {
+      "id": "controlled_revisit",
+      "tag": "DYNAMICS · H1 & H3",
+      "title": "Physical Revisit & Misassociation-Retraction Study",
+      "summary": "Comparing Append and visibility-matched Local Overwrite (no replay) under controlled moves, brief occlusions, injected misassociations, viewpoint-grouping ablation, and VLM-only vs. tag reuse."
+    }
+  ]
+}

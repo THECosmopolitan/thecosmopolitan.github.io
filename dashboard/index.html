@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#79060D">
+  <meta name="description" content="COSMOPOLITAN 3.0 — Interactive full-pipeline 3D scene graph spatial workbench across Replica, ScanNet, HM3DSem/SQR, and TESSE dynamic benchmarks.">
+  <title>COSMOPOLITAN · Spatial Workbench</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=5">
+  <link rel="icon" type="image/png" sizes="256x256" href="../favicon-256.png?v=5">
+  <link rel="shortcut icon" type="image/png" href="../favicon-32.png?v=5">
+  <link rel="alternate icon" href="../favicon.ico?v=5">
+  <link rel="apple-touch-icon" sizes="256x256" href="../favicon-256.png?v=5">
+  <link rel="preload" href="../bodoni-moda.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./dashboard.css?v=5">
+  <script type="module" src="./app.js?v=5"></script>
+</head>
+<body class="wb-body is-wb-loading">
+  <!-- Fast Obys-Lusion Opening Curtain for Spatial Workbench -->
+  <div class="wb-loader" id="wb-loader" role="status" aria-label="Loading Spatial Workbench">
+    <div class="wb-loader-stage">
+      <div class="wb-loader-line">
+        <span class="wb-loader-word">
+          <span class="wb-loader-counter"><em id="wb-num">00</em> — 100</span>
+          <span class="wb-loader-title">SPATIAL WORKBENCH</span>
+        </span>
+      </div>
+      <div class="wb-loader-line">
+        <span class="wb-loader-word wb-loader-sub">METRIC POINT CLOUDS · 2-HOP MAP · TEXT-NATIVE MEMORY</span>
+      </div>
+    </div>
+    <div class="wb-loader-foot">
+      <span>Initializing simulation bundle…</span>
+      <span class="wb-loader-skip">Click anywhere to skip</span>
+    </div>
+    <div class="wb-loader-progress" aria-hidden="true"><div class="wb-loader-bar" id="wb-progress-bar"></div></div>
+  </div>
+
+  <!-- Analog Crimson-to-Obsidian Atmospheric Backdrop -->
+  <div class="wb-stage" aria-hidden="true">
+    <div class="wb-beam"></div>
+    <div class="wb-smoke"></div>
+    <div class="wb-grain"></div>
+    <div class="wb-vignette"></div>
+  </div>
+
+  <div class="wb-shell">
+    <!-- Floating Lusion Command Header (Text-Only Wordmark) -->
+    <header class="wb-topbar">
+      <div class="wb-brand">
+        <a class="wb-home-link" href="../index.html" title="Back to Project Homepage">← Cosmopolitan</a>
+        <span class="wb-sub">Spatial Workbench</span>
+      </div>
+
+      <nav class="seg-surface" id="dataset-tabs" aria-label="Evaluation datasets">
+        <button class="tab-btn" data-dataset="replica" aria-selected="false" type="button">Replica</button>
+        <button class="tab-btn" data-dataset="scannet" aria-selected="false" type="button">ScanNet</button>
+        <button class="tab-btn" data-dataset="hm3d" aria-selected="false" type="button">HM3DSem / SQR</button>
+        <button class="tab-btn" data-dataset="tesse" aria-selected="false" type="button">TESSE Dynamic</button>
+        <button class="tab-btn" data-dataset="ablation" aria-selected="false" type="button">Backend Lab</button>
+      </nav>
+
+      <div class="wb-actions">
+        <div class="seg-surface wb-seq-group" id="sequence-pills" role="group" aria-label="Sequence selector"></div>
+        <button class="pill-btn active" id="btn-compare-mode" type="button" aria-pressed="true" title="Toggle side-by-side RGB image and 3D map comparison (C)">RGB ↔ Map</button>
+        <button class="pill-btn" id="btn-zen-mode" type="button" aria-pressed="false" title="Toggle full-bleed 3D focus mode (Z)">Zen 3D</button>
+        <button class="pill-btn" id="btn-shortcuts" type="button" aria-expanded="false" aria-controls="shortcuts-modal" title="Keyboard shortcuts (?)">Keys</button>
+        <button class="pill-btn" id="audio-btn" type="button" aria-pressed="false">Sound · Off</button>
+      </div>
+    </header>
+
+    <!-- Hairline Editorial Telemetry Ribbon -->
+    <section class="wb-card telemetry-ribbon" id="telemetry-ribbon" aria-label="Sequence telemetry">
+      <div class="tele-cell"><span class="tele-label">Fast Loop</span><span class="tele-val" id="tele-fast">—</span></div>
+      <div class="tele-cell"><span class="tele-label">End-to-End</span><span class="tele-val" id="tele-e2e">—</span></div>
+      <div class="tele-cell"><span class="tele-label">VLM Calls</span><span class="tele-val" id="tele-calls">—</span></div>
+      <div class="tele-cell"><span class="tele-label">Cross-View Reuse</span><span class="tele-val" id="tele-reuse">—</span></div>
+      <div class="tele-cell"><span class="tele-label">Objects [P / O / A]</span><span class="tele-val" id="tele-objs">—</span></div>
+      <div class="tele-cell"><span class="tele-label">Text Scene Memory</span><span class="tele-val" id="tele-mem">—</span></div>
+      <div class="tele-cell"><span class="tele-label">Provenance</span><span class="tele-val" id="tele-prov">—</span></div>
+    </section>
+
+    <!-- 7-Stage Sliding-Indicator Stepper -->
+    <nav class="wb-card stage-bar" id="stage-bar" aria-label="Cosmopolitan 3.0 pipeline stages">
+      <span class="stage-glide" id="stage-glide" aria-hidden="true"></span>
+      <button class="stage-tab" data-stage="1" type="button"><span class="num">01</span><span>Input &amp; Frontier</span></button>
+      <button class="stage-tab" data-stage="2" type="button"><span class="num">02</span><span>Fast Loop &amp; Reuse</span></button>
+      <button class="stage-tab" data-stage="3" type="button"><span class="num">03</span><span>Async VLM SoM</span></button>
+      <button class="stage-tab" data-stage="4" type="button"><span class="num">04</span><span>2-Hop MAP &amp; Revision</span></button>
+      <button class="stage-tab" data-stage="5" type="button"><span class="num">05</span><span>Hierarchy &amp; Rooms</span></button>
+      <button class="stage-tab" data-stage="6" type="button"><span class="num">06</span><span>Text-Native Lookup</span></button>
+      <button class="stage-tab" data-stage="7" type="button"><span class="num">07</span><span>Benchmarks</span></button>
+    </nav>
+
+    <!-- Workspace Grid: Synchronized RGB ↔ 3D Map Comparison or Split Stage -->
+    <main class="workspace-grid is-compare" id="workspace-grid">
+      <section class="viewport-column" aria-label="Synchronized RGB image and metric 3D scene comparison">
+        <div class="compare-pair" id="compare-pair">
+          <div class="wb-card rgb-frame" id="rgb-frame" data-no-fluid="true">
+            <div class="rgb-overlay-top">
+              <div class="vp-toolbar" role="toolbar" aria-label="Sensor image display controls">
+                <button class="vp-btn active" data-rgb-mode="rgb" id="rgb-mode-rgb" type="button" title="True-color raw sensor RGB">Raw RGB</button>
+                <button class="vp-btn" data-rgb-mode="som" id="rgb-mode-som" type="button" title="YOLOE numbered Set-of-Mark overlay">SoM</button>
+                <span class="vp-sep" aria-hidden="true"></span>
+                <button class="vp-btn active" id="rgb-boxes-toggle" type="button" aria-pressed="true" title="Toggle interactive 2D-to-3D object boxes">2D Boxes</button>
+                <button class="vp-btn" id="rgb-follow-pov" type="button" aria-pressed="false" title="Lock 3D viewport camera to active sensor POV">Follow POV</button>
+              </div>
+              <div class="vp-status-pill" id="rgb-status">Sensor RGB · Ready</div>
+            </div>
+            <div class="rgb-canvas-wrap">
+              <div class="rgb-media-fit" id="rgb-media-fit">
+                <img id="cmp-rgb-img" alt="Synchronized sensor RGB frame">
+                <svg id="cmp-rgb-svg" preserveAspectRatio="none" aria-label="Interactive 2D instance bounding boxes"></svg>
+              </div>
+              <div class="rgb-empty" id="rgb-empty" hidden>No RGB frames archived for this benchmark.</div>
+            </div>
+            <button class="rgb-jump-chip" id="rgb-jump-obj" type="button" hidden>Locate selected object in RGB ↗</button>
+            <div class="rgb-filmstrip-bar">
+              <div class="rgb-filmstrip" id="cmp-filmstrip" aria-label="Archived keyframe strip"></div>
+            </div>
+          </div>
+
+          <div class="wb-card vp-frame" id="vp-frame" data-no-fluid="true">
+          <div class="vp-overlay-top">
+            <div class="vp-toolbar" role="toolbar" aria-label="3D camera and layers">
+              <button class="vp-btn" data-cam="iso" type="button" title="Isometric view">Iso</button>
+              <button class="vp-btn" data-cam="top" type="button" title="Top-down plan view">Top</button>
+              <button class="vp-btn" data-cam="front" type="button" title="Front elevation">Front</button>
+              <button class="vp-btn" data-cam="pov" type="button" title="Snap to active camera pose">POV</button>
+              <span class="vp-sep" aria-hidden="true"></span>
+              <button class="vp-btn" id="vp-color-mode" type="button" title="Toggle box coloring: existence state vs category">Color: State</button>
+              <div class="vp-layers-anchor">
+                <button class="vp-btn" id="vp-layers-toggle" type="button" aria-expanded="false" aria-controls="vp-layers-menu">Layers ▾</button>
+                <div class="vp-layers-menu" id="vp-layers-menu" hidden>
+                  <label class="vp-chk"><input type="checkbox" data-layer="cloud" checked>Point Cloud</label>
+                  <label class="vp-chk"><input type="checkbox" data-layer="boxes" checked>3D Boxes</label>
+                  <label class="vp-chk"><input type="checkbox" data-layer="relations" checked>Relations</label>
+                  <label class="vp-chk"><input type="checkbox" data-layer="rooms" checked>Rooms</label>
+                  <label class="vp-chk"><input type="checkbox" data-layer="frontier">Frontier Voxels</label>
+                  <label class="vp-chk"><input type="checkbox" data-layer="trajectory" checked>Trajectory Path</label>
+                  <label class="vp-chk"><input type="checkbox" data-layer="absent" checked>[A] Ghosts</label>
+                  <label class="vp-chk vp-pt-row"><span>Point Size</span><input type="range" id="vp-pt-size" min="1.2" max="5" step="0.2" value="2.6"></label>
+                </div>
+              </div>
+            </div>
+            <div class="vp-status-pill" id="vp-status">Initializing…</div>
+          </div>
+          <div class="vp-loading" id="vp-loading">Loading Real Simulation Bundle…</div>
+        </div>
+        </div>
+
+        <!-- Global Keyframe Timeline Scrubber -->
+        <div class="wb-card timeline-bar" aria-label="Global sequence timeline">
+          <div class="timeline-controls">
+            <button class="mag-snow tl-play-btn" id="tl-play" type="button" data-magnetic aria-label="Play or pause timeline">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="tl-play-label">Play</span>
+            </button>
+            <button class="tl-btn" id="tl-prev" type="button" aria-label="Previous frame">◀</button>
+            <button class="tl-btn" id="tl-next" type="button" aria-label="Next frame">▶</button>
+            <button class="tl-btn tl-kf-btn" id="tl-prev-kf" type="button" title="Jump to previous archived RGB keyframe">◀ KF</button>
+            <button class="tl-btn tl-kf-btn" id="tl-next-kf" type="button" title="Jump to next archived RGB keyframe">KF ▶</button>
+            <select class="tl-btn" id="tl-speed" aria-label="Playback speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+            <div class="tl-slider-wrap">
+              <input class="tl-range" id="tl-range" type="range" min="0" max="0" value="0" aria-label="Scrub sequence frame">
+              <div class="tl-kf-ticks" id="tl-kf-ticks" aria-hidden="true"></div>
+              <div class="tl-ticks">
+                <span id="tl-start">t = 0.0 s</span>
+                <span id="tl-mid">Keyframe Timeline</span>
+                <span id="tl-end">—</span>
+              </div>
+            </div>
+            <span class="tl-frame-info" id="tl-frame-info">Frame — / —</span>
+          </div>
+        </div>
+
+        <!-- Selected 3D Object Inspector Bar -->
+        <div class="wb-card selected-obj-strip" id="selected-obj-strip" aria-live="polite">
+          <div>
+            <h3 id="sel-obj-title">Click any 3D box or directory node to inspect</h3>
+            <p id="sel-obj-desc">True-color RGB point cloud · Equal-scale metric XYZ · Click objects to trace 2-hop relations, masks, and source frames.</p>
+          </div>
+          <div class="sel-obj-actions">
+            <button class="pill-btn-sm" id="sel-obj-focus" type="button" hidden>Focus 3D</button>
+            <button class="pill-btn-sm" id="sel-obj-2hop" type="button" hidden>2-Hop B₂</button>
+            <button class="pill-btn-sm" id="sel-obj-clear" type="button" hidden>Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Pipeline Stage Panel -->
+      <section class="wb-card stage-panel" id="stage-panel" aria-live="polite">
+        <div class="stage-header">
+          <div>
+            <div class="stage-eyebrow">Cosmopolitan 3.0</div>
+            <h1 class="stage-title">Loading Simulation Data…</h1>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Minimal Keyboard Shortcuts Help Modal -->
+  <div class="keys-modal" id="shortcuts-modal" hidden role="dialog" aria-modal="true" aria-labelledby="keys-modal-title">
+    <div class="keys-dialog">
+      <div class="keys-head">
+        <h2 id="keys-modal-title">Workbench Shortcuts</h2>
+        <button type="button" class="pill-btn-sm" id="btn-close-shortcuts" aria-label="Close shortcuts">Close</button>
+      </div>
+      <div class="keys-list">
+        <div class="key-row"><span>Switch pipeline stages 01–07</span><kbd>1</kbd> – <kbd>7</kbd></div>
+        <div class="key-row"><span>Play / pause keyframe timeline</span><kbd>Space</kbd></div>
+        <div class="key-row"><span>Toggle RGB ↔ 3D Map compare view</span><kbd>C</kbd></div>
+        <div class="key-row"><span>Toggle full-bleed Zen 3D focus</span><kbd>Z</kbd></div>
+        <div class="key-row"><span>Reset 3D camera to isometric fit</span><kbd>R</kbd></div>
+        <div class="key-row"><span>Toggle 3D layer inspector popover</span><kbd>L</kbd></div>
+        <div class="key-row"><span>Open or dismiss shortcuts</span><kbd>?</kbd> / <kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.DS_Store
+**/.DS_Store
+*.log
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+demos/
+tools/
