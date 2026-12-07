@@ -447,27 +447,31 @@ body.is-obys-loading:not(.is-hero-revealed) .hero-foot {
 }
 .portal-stage {
   position: relative;
-  height: clamp(400px, 62vh, 620px);
-  background: var(--obsidian);
+  background: #070406;
 }
-.portal-3d-host { position: relative; width: 100%; height: 100%; background: var(--obsidian); }
-.portal-loading {
+.portal-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #070406;
+  overflow: hidden;
+}
+.portal-video {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 45%, rgba(28, 12, 18, 0.92), var(--obsidian));
-  color: var(--ice-muted);
-  font-size: var(--text-sm);
-  pointer-events: none;
-  transition: opacity 320ms var(--ease-out), visibility 320ms;
-}
-.portal-loading.is-hidden {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
   opacity: 0;
-  visibility: hidden;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease-out);
 }
-.portal-3d-host .vp-canvas,
+.portal-video.is-front {
+  opacity: 1;
+  z-index: 2;
+}
 .inline-3d-host .vp-canvas {
   position: absolute;
   inset: 0;

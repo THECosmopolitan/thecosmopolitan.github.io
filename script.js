@@ -408,75 +408,122 @@ drawer.addEventListener('click', (e) => {
   }
 });
 
-// ==================== 1. PORTAL CINEMA CURTAIN + CRISP RETINA 3D CLOUD ====================
-let portalSeq = SEQUENCES.find((s) => s.id === 'hm3d_00862') || SEQUENCES[0];
-let portalCloud = null;
-let portalMounting = null;
+// ==================== 1. PORTAL CINEMA CURTAIN + DOUBLE-BUFFERED VIDEO SHOWCASE ====================
+const PORTAL_PLAYLIST = [
+  {
+    id: 'hm3d_00862',
+    videoUrl: './data/videos/hm3d_00862.mp4',
+    status: 'Real-time 3-floor online mapping (0.19 s/f · 5.3 Hz) & 4-tier scene graph reveal · Auto-cycles',
+  },
+  {
+    id: 'replica_room0',
+    videoUrl: './data/videos/replica_room0.mp4',
+    status: '200-frame progressive 3D mapping (0.22 s/f · 4.5 Hz) with Fast–Slow scheduler · Auto-cycles',
+  },
+  {
+    id: 'scannet_scene0050_00',
+    videoUrl: './data/videos/scannet_scene0050_00.mp4',
+    status: 'Real-world RGB-D mapping (0.14 s/f · 7.0 Hz) with I_geo frontier gate & watershed rooms · Auto-cycles',
+  },
+  {
+    id: 'tesse_office',
+    videoUrl: './data/videos/tesse_office.mp4',
+    status: 'Lifelong dynamic revisit (t₁ → t₂): free-space rays flip Desk [P]→[A] & add Cabinet [P] · Auto-cycles',
+  },
+];
 
-const host3dEl = document.getElementById('portal-3d-host');
-const loadingPortalEl = document.getElementById('portal-loading');
+const portalCurtainEl = document.getElementById('portal-curtain');
+const videoA = document.getElementById('portal-video-a');
+const videoB = document.getElementById('portal-video-b');
 const titleEl = document.getElementById('portal-title');
 const statusEl = document.getElementById('portal-status');
-const orbitBtn = document.getElementById('portal-orbit-btn');
-const resetBtn = document.getElementById('portal-reset-btn');
 const dashLinkEl = document.getElementById('portal-dash-link');
 
-function syncOrbitUi() {
-  if (!portalCloud) return;
-  const on = portalCloud.isAutoOrbit();
-  orbitBtn.setAttribute('aria-pressed', String(on));
-  orbitBtn.textContent = on ? 'Auto-Orbit · On' : 'Auto-Orbit · Off';
+const portalReducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+let frontVideo = videoA;
+let backVideo = videoB;
+let activePortalSeqId = 'hm3d_00862';
+let portalInView = false;
+let switchToken = 0;
+let swapPauseTimer = null;
+
+function tryPlayVideo(el) {
+  if (!el || portalReducedMotion || !portalInView) return;
+  const p = el.play();
+  if (p && typeof p.catch === 'function') p.catch(() => {});
 }
 
-async function ensurePortalCloudLoaded() {
-  if (portalCloud) return portalCloud;
-  if (portalMounting) return portalMounting;
-
-  portalMounting = mountOnDemandCloud(host3dEl, portalSeq, statusEl, {
-    autoOrbit: true,
-    pointSize: 3.1,
-  })
-    .then((ctrl) => {
-      portalCloud = ctrl;
-      loadingPortalEl.classList.add('is-hidden');
-      syncOrbitUi();
-      return ctrl;
-    })
-    .catch((err) => {
-      statusEl.textContent = `Could not load 3D cloud: ${err.message}`;
-      loadingPortalEl.classList.add('is-hidden');
-      portalMounting = null;
-    });
-
-  return portalMounting;
-}
-
-if ('IntersectionObserver' in window) {
-  const portalIo = new IntersectionObserver(
-    (entries) => {
-      if (entries[0]?.isIntersecting) {
-        portalIo.disconnect();
-        ensurePortalCloudLoaded();
-      }
-    },
-    { rootMargin: '420px 0px' }
-  );
-  portalIo.observe(host3dEl);
-} else {
-  ensurePortalCloudLoaded();
-}
-
-async function selectPortalSeq(seqId) {
-  const next = SEQUENCES.find((s) => s.id === seqId);
-  if (!next) return;
-  portalSeq = next;
-  titleEl.textContent = `${next.title} — ${next.statLine}`;
-  dashLinkEl.href = next.dashboardUrl;
+function updatePortalHeader(clip) {
+  const seqMeta = SEQUENCES.find((s) => s.id === clip.id);
+  activePortalSeqId = clip.id;
+  if (seqMeta) {
+    titleEl.textContent = `${seqMeta.title} — ${seqMeta.statLine}`;
+    dashLinkEl.href = seqMeta.dashboardUrl;
+  }
+  statusEl.textContent = clip.status;
   document.querySelectorAll('#portal-seq-tabs .seg-crimson-btn').forEach((b) => {
-    b.classList.toggle('is-active', b.dataset.seq === seqId);
+    b.classList.toggle('is-active', b.dataset.seq === clip.id);
   });
-  const ctrl = await ensurePortalCloudLoaded();
-  if (ctrl) await ctrl.switchSequence(next);
+}
+
+function commitSwap(targetVideo, token) {
+  if (token !== switchToken || targetVideo === frontVideo) return;
+  if (swapPauseTimer) {
+    clearTimeout(swapPauseTimer);
+    swapPauseTimer = null;
+  }
+  const outgoing = frontVideo;
+  frontVideo = targetVideo;
+  backVideo = outgoing;
+
+  frontVideo.classList.add('is-front');
+  outgoing.classList.remove('is-front');
+  tryPlayVideo(frontVideo);
+
+  swapPauseTimer = setTimeout(() => {
+    swapPauseTimer = null;
+    if (outgoing !== frontVideo) {
+      outgoing.pause();
+    }
+  }, 300);
+}
+
+function selectPortalSeq(seqId) {
+  const clip = PORTAL_PLAYLIST.find((c) => c.id === seqId);
+  if (!clip || clip.id === activePortalSeqId) return;
+  updatePortalHeader(clip);
+
+  if (!frontVideo || !backVideo) return;
+  const myToken = ++switchToken;
+  const target = backVideo;
+  target._pendingToken = myToken;
+
+  if (target.getAttribute('src') === clip.videoUrl && target.readyState >= 2) {
+    target.currentTime = 0;
+    commitSwap(target, myToken);
+    return;
+  }
+
+  target.pause();
+  target.preload = 'auto';
+  target.setAttribute('src', clip.videoUrl);
+  target.load();
+}
+
+for (const v of [videoA, videoB]) {
+  if (!v) continue;
+  v.addEventListener('loadeddata', () => {
+    if (v === backVideo && v._pendingToken === switchToken) {
+      try { v.currentTime = 0; } catch {}
+      commitSwap(v, v._pendingToken);
+    }
+  });
+  v.addEventListener('ended', () => {
+    if (v !== frontVideo) return;
+    const idx = PORTAL_PLAYLIST.findIndex((c) => c.id === activePortalSeqId);
+    const next = PORTAL_PLAYLIST[(idx + 1) % PORTAL_PLAYLIST.length];
+    selectPortalSeq(next.id);
+  });
 }
 
 document.getElementById('portal-seq-tabs').addEventListener('click', (e) => {
@@ -484,28 +531,25 @@ document.getElementById('portal-seq-tabs').addEventListener('click', (e) => {
   if (btn) selectPortalSeq(btn.dataset.seq);
 });
 
-orbitBtn.addEventListener('click', async () => {
-  const ctrl = await ensurePortalCloudLoaded();
-  if (!ctrl) return;
-  ctrl.setAutoOrbit(!ctrl.isAutoOrbit());
-  syncOrbitUi();
-});
+if ('IntersectionObserver' in window && portalCurtainEl && frontVideo) {
+  const portalIo = new IntersectionObserver(
+    (entries) => {
+      portalInView = Boolean(entries[0]?.isIntersecting);
+      if (portalInView) {
+        tryPlayVideo(frontVideo);
+      } else {
+        videoA?.pause();
+        videoB?.pause();
+      }
+    },
+    { threshold: 0.1 }
+  );
+  portalIo.observe(portalCurtainEl);
+} else {
+  portalInView = true;
+}
 
-resetBtn.addEventListener('click', async () => {
-  const ctrl = await ensurePortalCloudLoaded();
-  ctrl?.resetView();
-});
-
-host3dEl.addEventListener(
-  'pointerdown',
-  () => {
-    if (portalCloud) {
-      portalCloud.setAutoOrbit(false);
-      syncOrbitUi();
-    }
-  },
-  { passive: true }
-);
+updatePortalHeader(PORTAL_PLAYLIST[0]);
 
 // ==================== 2. SWISS KPI MATRIX & 3-STAGE PIPELINE ====================
 document.getElementById('swiss-kpis').innerHTML = HEADLINE_METRICS.map(

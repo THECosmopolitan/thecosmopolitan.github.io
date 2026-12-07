@@ -18,8 +18,8 @@
       window.scrollTo(0, 0);
     }
   </script>
-  <link rel="stylesheet" href="./style.css?v=8">
-  <script type="module" src="./script.js?v=8"></script>
+  <link rel="stylesheet" href="./style.css?v=12">
+  <script type="module" src="./script.js?v=12"></script>
 </head>
 <body class="is-obys-loading">
   <!-- COSMOPOLITAN 3.0 CUBE-AS-BRIDGE OPENING SEQUENCE -->
@@ -95,19 +95,33 @@
       </div>
     </section>
 
-    <!-- SCROLL-EXPANDING DARK CINEMA PORTAL (CRISP RETINA LIVE 3D METRIC CLOUD) -->
+    <!-- SCROLL-EXPANDING DARK CINEMA PORTAL (AUTOMATED LIVE-MAPPING VIDEO SHOWCASE) -->
     <section class="portal-section">
-      <div class="portal-curtain" data-curtain>
-        <div class="portal-stage" data-no-fluid="true">
-          <div class="portal-3d-host" id="portal-3d-host" data-no-fluid="true"></div>
-          <div class="portal-loading" id="portal-loading">
-            <span>Streaming live Retina metric 3D point cloud…</span>
+      <div class="portal-curtain" data-curtain id="portal-curtain">
+        <div class="portal-stage">
+          <div class="portal-video-wrap" data-no-fluid="true">
+            <video
+              id="portal-video-a"
+              class="portal-video is-front"
+              src="./data/videos/hm3d_00862.mp4"
+              autoplay
+              muted
+              playsinline
+              preload="auto"
+            ></video>
+            <video
+              id="portal-video-b"
+              class="portal-video"
+              muted
+              playsinline
+              preload="none"
+            ></video>
           </div>
         </div>
         <div class="portal-bar">
           <div>
             <p class="portal-title" id="portal-title">HM3DSem · 00862 — 3 floors · 832 objects · 142 relations</p>
-            <p class="portal-status" id="portal-status">Loading real metric 3D point cloud…</p>
+            <p class="portal-status" id="portal-status">Real-time 3-floor online mapping &amp; 4-tier scene graph construction · Auto-cycles across all 4 scenes</p>
           </div>
           <div class="portal-actions">
             <div class="seg-crimson" id="portal-seq-tabs" role="tablist" aria-label="Portal sequence selector">
@@ -116,11 +130,9 @@
               <button type="button" class="seg-crimson-btn" data-seq="scannet_scene0050_00">ScanNet 0050</button>
               <button type="button" class="seg-crimson-btn" data-seq="tesse_office">TESSE Office</button>
             </div>
-            <button class="pill-btn-crimson" id="portal-orbit-btn" type="button" aria-pressed="true">Auto-Orbit · On</button>
-            <button class="pill-btn-crimson" id="portal-reset-btn" type="button">Reset View</button>
             <a class="mag-snow" id="portal-dash-link" href="./dashboard/?dataset=hm3d&scene=hm3d_00862&stage=6" data-magnetic>
               <span class="dot" aria-hidden="true"></span>
-              <span>Full Workbench ↗</span>
+              <span>Full 3D Workbench ↗</span>
             </a>
           </div>
         </div>
